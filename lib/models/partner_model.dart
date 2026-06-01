@@ -6,6 +6,7 @@ class PartnerRequest {
   final String matchTime;
   final String venue;
   final int slotsNeeded;
+  final double distanceKm;
 
   PartnerRequest({
     this.id,
@@ -15,6 +16,7 @@ class PartnerRequest {
     required this.matchTime,
     required this.venue,
     required this.slotsNeeded,
+    this.distanceKm = 0.0,
   });
 
   // Convert PartnerRequest object into a Map for SQLite insertion
@@ -27,6 +29,7 @@ class PartnerRequest {
       'match_time': matchTime,
       'venue': venue,
       'slots_needed': slotsNeeded,
+      'distance_km': distanceKm,
     };
   }
 
@@ -40,6 +43,8 @@ class PartnerRequest {
       matchTime: map['match_time'],
       venue: map['venue'],
       slotsNeeded: map['slots_needed'],
+      distanceKm: (map['distance_km'] as num? ?? 0.0).toDouble(),
     );
   }
 }
+

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:tubesppbl/helpers/database_helper.dart';
 import 'package:tubesppbl/helpers/preference_helper.dart';
-import 'package:tubesppbl/models/booking_model.dart';
-import 'package:tubesppbl/models/partner_model.dart';
+import 'package:tubesppbl/screens/mabar_screen.dart';
+import 'package:tubesppbl/screens/booking_screen.dart';
+import 'package:tubesppbl/screens/latihan_screen.dart';
+import 'package:tubesppbl/screens/activities_screen.dart';
+import 'package:tubesppbl/screens/profile_screen.dart';
 import 'package:tubesppbl/screens/form_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -12,591 +15,286 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  
-  String _userName = 'Pemain Baru';
-  String _favoriteSport = 'Futsal';
+class _HomeScreenState extends State<HomeScreen> {
+  int _currentIndex = 0;
+  bool _isLoading = false;
 
-  List<Booking> _bookings = [];
-  List<PartnerRequest> _partnerRequests = [];
-  bool _isLoading = true;
-  bool _filterByFavorite = false;
+  // GlobalKeys to trigger refresh/reload on separated stateful screens
+  final GlobalKey<MabarScreenState> _mabarKey = GlobalKey<MabarScreenState>();
+  final GlobalKey<LatihanScreenState> _latihanKey = GlobalKey<LatihanScreenState>();
+  final GlobalKey<ActivitiesScreenState> _activitiesKey = GlobalKey<ActivitiesScreenState>();
+  final GlobalKey<ProfileScreenState> _profileKey = GlobalKey<ProfileScreenState>();
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-    _loadAllData();
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _loadAllData() async {
-    setState(() => _isLoading = true);
-    
-    final userName = await PreferenceHelper.getUserName();
-    final favSport = await PreferenceHelper.getFavoriteSport();
-
-    final bookings = await DatabaseHelper.instance.getBookings();
-    final partnerReqs = await DatabaseHelper.instance.getPartnerRequests();
-
-    if (!mounted) return;
-
-    setState(() {
-      _userName = userName;
-      _favoriteSport = favSport;
-      _bookings = bookings;
-      _partnerRequests = partnerReqs;
-      _isLoading = false;
+  void _refreshAllScreens() {
+    // We delay slightly to let states build or run async
+    Future.delayed(const Duration(milliseconds: 100), () {
+      _mabarKey.currentState?.loadAllData();
+      _latihanKey.currentState?.loadAllData();
+      _activitiesKey.currentState?.loadAllData();
+      _profileKey.currentState?.loadPreferences();
     });
   }
 
-  Future<void> _deleteBooking(int id) async {
-    await DatabaseHelper.instance.deleteBooking(id);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Booking berhasil dihapus'),
-        backgroundColor: Colors.redAccent,
-      ),
-    );
-    _loadAllData();
+  Future<void> _resetAppDatabase() async {
+    setState(() => _isLoading = true);
+    
+    final db = await DatabaseHelper.instance.database;
+    await db.delete('bookings');
+    await db.delete('partner_requests');
+    await db.delete('room_participants');
+    await db.delete('personal_trainings');
+    
+    // Seed Bookings
+    await db.insert('bookings', {
+      'field_name': 'Gor Badminton Sudirman (Lap 3)',
+      'booking_date': '2026-06-01',
+      'booking_time': '19:00 - 21:00',
+      'sport_type': 'Badminton'
+    });
+
+    await db.insert('bookings', {
+      'field_name': 'Epicentrum Padel Club (Court 1)',
+      'booking_date': '2026-06-03',
+      'booking_time': '20:00 - 22:00',
+      'sport_type': 'Padel'
+    });
+
+    // Seed Partner Requests
+    int futsalId = await db.insert('partner_requests', {
+      'creator_name': 'Andi Wijaya',
+      'sport_type': 'Futsal',
+      'match_date': '2026-06-02',
+      'match_time': '18:00 - 20:00',
+      'venue': 'Vidi Arena Pancoran',
+      'slots_needed': 4,
+      'distance_km': 1.2
+    });
+
+    int basketballId = await db.insert('partner_requests', {
+      'creator_name': 'Budi Santoso',
+      'sport_type': 'Basketball',
+      'match_date': '2026-06-04',
+      'match_time': '16:00 - 18:00',
+      'venue': 'Gor Grogol Jakarta Barat',
+      'slots_needed': 5,
+      'distance_km': 3.5
+    });
+
+    int padelId = await db.insert('partner_requests', {
+      'creator_name': 'Hendri Kurnia',
+      'sport_type': 'Padel',
+      'match_date': '2026-06-02',
+      'match_time': '19:00 - 21:00',
+      'venue': 'Epicentrum Padel Club',
+      'slots_needed': 2,
+      'distance_km': 0.6
+    });
+
+    await db.insert('partner_requests', {
+      'creator_name': 'Sarah Wijaya',
+      'sport_type': 'Tennis',
+      'match_date': '2026-06-03',
+      'match_time': '08:00 - 10:00',
+      'venue': 'Kuningan Tennis Court',
+      'slots_needed': 3,
+      'distance_km': 1.5
+    });
+
+    // Seed Participants
+    await db.insert('room_participants', {
+      'room_id': futsalId,
+      'participant_name': 'Candra Kirana'
+    });
+    await db.insert('room_participants', {
+      'room_id': futsalId,
+      'participant_name': 'Dimas Pratama'
+    });
+
+    await db.insert('room_participants', {
+      'room_id': basketballId,
+      'participant_name': 'Eko Prasetyo'
+    });
+
+    await db.insert('room_participants', {
+      'room_id': padelId,
+      'participant_name': 'Gani'
+    });
+
+    // Seed Personal Trainings
+    await db.insert('personal_trainings', {
+      'title': 'Drill Servis Flat & Slice',
+      'sport_type': 'Tennis',
+      'date': '2026-06-02',
+      'time': '07:00 - 08:00',
+      'description': 'Latihan mandiri 50x servis flat di deuce court, 50x servis slice di ad court.',
+      'is_completed': 1,
+      'notes': 'Servis slice sudah mulai konsisten melengkung, tetapi power servis flat masih kurang.'
+    });
+
+    await db.insert('personal_trainings', {
+      'title': 'Latihan Kaki & Footwork Padel',
+      'sport_type': 'Padel',
+      'date': '2026-06-03',
+      'time': '16:00 - 17:00',
+      'description': 'Drill footwork menyamping saat menerima bola pantul kaca belakang.',
+      'is_completed': 0,
+      'notes': ''
+    });
+
+    await db.insert('personal_trainings', {
+      'title': 'Stamina & Kelincahan Futsal',
+      'sport_type': 'Futsal',
+      'date': '2026-06-05',
+      'time': '19:00 - 20:00',
+      'description': 'Interval running 30 detik sprint + 30 detik jogging, ulangi 10 kali.',
+      'is_completed': 0,
+      'notes': ''
+    });
+
+    await PreferenceHelper.setUserName('Pemain Baru');
+    await PreferenceHelper.setFavoriteSport('Padel');
+    await PreferenceHelper.setUserPhone('081234567890');
+    await PreferenceHelper.setUserLevel('Pemula');
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    _refreshAllScreens();
   }
 
-  Future<void> _deletePartnerRequest(int id) async {
-    await DatabaseHelper.instance.deletePartnerRequest(id);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Postingan partner berhasil dihapus'),
-        backgroundColor: Colors.redAccent,
-      ),
-    );
-    _loadAllData();
-  }
-
-  void _showPreferenceDialog() {
-    final nameController = TextEditingController(text: _userName);
-    String selectedSport = _favoriteSport;
-    final sportsList = ['Futsal', 'Badminton', 'Basketball', 'Tennis', 'Volleyball'];
-
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2E),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text(
-            'Edit Profil & Preferensi',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
-          content: StatefulBuilder(
-            builder: (context, setDialogState) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Nama Pemain',
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: nameController,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: InputDecoration(
-                      hintText: 'Masukkan nama Anda',
-                      hintStyle: const TextStyle(color: Colors.white30),
-                      filled: true,
-                      fillColor: const Color(0xFF2A2B3D),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide.none,
-                      ),
-                      prefixIcon: const Icon(Icons.person, color: Colors.tealAccent),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Olahraga Favorit (Filter)',
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2A2B3D),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: selectedSport,
-                        dropdownColor: const Color(0xFF1E1E2E),
-                        style: const TextStyle(color: Colors.white, fontSize: 16),
-                        icon: const Icon(Icons.arrow_drop_down, color: Colors.tealAccent),
-                        isExpanded: true,
-                        items: sportsList.map((String sport) {
-                          return DropdownMenuItem<String>(
-                            value: sport,
-                            child: Text(sport),
-                          );
-                        }).toList(),
-                        onChanged: (newValue) {
-                          if (newValue != null) {
-                            setDialogState(() {
-                              selectedSport = newValue;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal', style: TextStyle(color: Colors.grey)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.tealAccent,
-                foregroundColor: const Color(0xFF0F0F1E),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              onPressed: () async {
-                final newName = nameController.text.trim().isEmpty 
-                    ? 'Pemain Baru' 
-                    : nameController.text.trim();
-                
-                await PreferenceHelper.setUserName(newName);
-                await PreferenceHelper.setFavoriteSport(selectedSport);
-                
-                if (dialogContext.mounted) {
-                  Navigator.pop(dialogContext);
-                }
-                
-                _loadAllData();
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
+  Widget _buildBody() {
+    switch (_currentIndex) {
+      case 0:
+        return MabarScreen(
+          key: _mabarKey,
+          onProfilePressed: () {
+            setState(() {
+              _currentIndex = 4;
+            });
+          },
         );
-      },
-    );
-  }
-
-  String _getSportEmoji(String sport) {
-    switch (sport.toLowerCase()) {
-      case 'futsal':
-        return '⚽';
-      case 'badminton':
-        return '🏸';
-      case 'basketball':
-        return '🏀';
-      case 'tennis':
-        return '🎾';
-      case 'volleyball':
-        return '🏐';
+      case 1:
+        return BookingScreen(
+          key: const ValueKey('BookingScreen'),
+          onBookingSuccess: () {
+            setState(() {
+              _currentIndex = 3; // Go to Activities
+            });
+            _refreshAllScreens();
+          },
+        );
+      case 2:
+        return LatihanScreen(
+          key: _latihanKey,
+          onProfilePressed: () {
+            setState(() {
+              _currentIndex = 4;
+            });
+          },
+        );
+      case 3:
+        return ActivitiesScreen(
+          key: _activitiesKey,
+        );
+      case 4:
+        return ProfileScreen(
+          key: _profileKey,
+          onProfileUpdated: () {
+            _refreshAllScreens();
+          },
+          onResetDatabase: () async {
+            await _resetAppDatabase();
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Database berhasil direset ke data demo!'),
+                  backgroundColor: Colors.teal,
+                ),
+              );
+            }
+          },
+        );
       default:
-        return '🏃';
+        return const SizedBox.shrink();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final filteredBookings = _filterByFavorite
-        ? _bookings.where((b) => b.sportType.toLowerCase() == _favoriteSport.toLowerCase()).toList()
-        : _bookings;
-
-    final filteredPartners = _filterByFavorite
-        ? _partnerRequests.where((p) => p.sportType.toLowerCase() == _favoriteSport.toLowerCase()).toList()
-        : _partnerRequests;
-
     return Scaffold(
       backgroundColor: const Color(0xFF0F0F1E),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Container(
-                padding: const EdgeInsets.all(20.0),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0D9488), Color(0xFF111827)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0D9488).withAlpha(76), // 0.3 * 255
-                      blurRadius: 15,
-                      offset: const Offset(0, 8),
-                    )
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Colors.tealAccent.withAlpha(38), // 0.15 * 255
-                      child: Text(
-                        _getSportEmoji(_favoriteSport),
-                        style: const TextStyle(fontSize: 32),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Selamat Datang Kembali!',
-                            style: TextStyle(color: Colors.white70, fontSize: 12),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _userName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: Colors.tealAccent.withAlpha(38),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _getSportEmoji(_favoriteSport),
-                                  style: const TextStyle(fontSize: 10),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  _favoriteSport,
-                                  style: const TextStyle(
-                                    color: Colors.tealAccent,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.edit, color: Colors.tealAccent),
-                      onPressed: _showPreferenceDialog,
-                      tooltip: 'Edit Preferensi',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Aktivitas Olahraga',
-                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  FilterChip(
-                    label: Text(
-                      'Sesuai Minat (${_getSportEmoji(_favoriteSport)})',
-                      style: TextStyle(
-                        color: _filterByFavorite ? const Color(0xFF0F0F1E) : Colors.tealAccent,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
-                      ),
-                    ),
-                    selected: _filterByFavorite,
-                    selectedColor: Colors.tealAccent,
-                    backgroundColor: const Color(0xFF1E1E2E),
-                    checkmarkColor: const Color(0xFF0F0F1E),
-                    onSelected: (bool selected) {
-                      setState(() {
-                        _filterByFavorite = selected;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E1E2E),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: TabBar(
-                controller: _tabController,
-                indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: const Color(0xFF0D9488),
-                ),
-                labelColor: Colors.white,
-                unselectedLabelColor: Colors.grey,
-                labelStyle: const TextStyle(fontWeight: FontWeight.bold),
-                tabs: const [
-                  Tab(text: 'Booking Lapangan'),
-                  Tab(text: 'Cari Partner'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: Colors.tealAccent))
-                  : TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _buildBookingTab(filteredBookings),
-                        _buildPartnerTab(filteredPartners),
-                      ],
-                    ),
-            ),
-          ],
-        ),
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator(color: Colors.tealAccent))
+            : _buildBody(),
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.tealAccent,
-        foregroundColor: const Color(0xFF0F0F1E),
-        elevation: 8,
-        onPressed: () async {
-          final result = await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const FormScreen()),
-          );
-          if (result == true) {
-            _loadAllData();
-          }
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+          _refreshAllScreens();
         },
-        child: const Icon(Icons.add, size: 30),
-      ),
-    );
-  }
-
-  Widget _buildBookingTab(List<Booking> bookings) {
-    if (bookings.isEmpty) {
-      return _buildEmptyState(
-        'Belum ada booking lapangan.',
-        'Klik tombol + di bawah untuk memesan lapangan olahraga pertama Anda.',
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80),
-      itemCount: bookings.length,
-      itemBuilder: (context, index) {
-        final booking = bookings[index];
-        return Card(
-          color: const Color(0xFF1E1E2E),
-          margin: const EdgeInsets.only(bottom: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            leading: CircleAvatar(
-              backgroundColor: const Color(0xFF2A2B3D),
-              child: Text(
-                _getSportEmoji(booking.sportType),
-                style: const TextStyle(fontSize: 20),
-              ),
-            ),
-            title: Text(
-              booking.fieldName,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
-                    const SizedBox(width: 4),
-                    Text(booking.bookingDate, style: const TextStyle(color: Colors.grey, fontSize: 13)),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    const Icon(Icons.access_time, size: 12, color: Colors.grey),
-                    const SizedBox(width: 4),
-                    Text(booking.bookingTime, style: const TextStyle(color: Colors.grey, fontSize: 13)),
-                  ],
-                ),
-              ],
-            ),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-              onPressed: () {
-                if (booking.id != null) {
-                  _deleteBooking(booking.id!);
-                }
-              },
-            ),
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: const Color(0xFF1E1E2E),
+        selectedItemColor: Colors.tealAccent,
+        unselectedItemColor: Colors.grey,
+        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+        unselectedLabelStyle: const TextStyle(fontSize: 10),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.explore_outlined),
+            activeIcon: Icon(Icons.explore),
+            label: 'Mabar',
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildPartnerTab(List<PartnerRequest> requests) {
-    if (requests.isEmpty) {
-      return _buildEmptyState(
-        'Tidak ada postingan cari partner.',
-        'Klik tombol + di bawah untuk mencari teman mabar baru!',
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80),
-      itemCount: requests.length,
-      itemBuilder: (context, index) {
-        final req = requests[index];
-        return Card(
-          color: const Color(0xFF1E1E2E),
-          margin: const EdgeInsets.only(bottom: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 16,
-                          backgroundColor: Colors.teal.withAlpha(38),
-                          child: Text(
-                            _getSportEmoji(req.sportType),
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          req.creatorName,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.withAlpha(38),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Butuh ${req.slotsNeeded} Orang',
-                        style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 11),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Mabar ${req.sportType} di ${req.venue}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
-                    const SizedBox(width: 4),
-                    Text(req.matchDate, style: const TextStyle(color: Colors.grey, fontSize: 13)),
-                    const SizedBox(width: 16),
-                    const Icon(Icons.access_time, size: 12, color: Colors.grey),
-                    const SizedBox(width: 4),
-                    Text(req.matchTime, style: const TextStyle(color: Colors.grey, fontSize: 13)),
-                  ],
-                ),
-                const Divider(color: Colors.white10, height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton.icon(
-                      icon: const Icon(Icons.group_add, size: 16, color: Colors.tealAccent),
-                      label: const Text('Gabung Mabar', style: TextStyle(color: Colors.tealAccent)),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Anda bergabung dengan tim ${req.creatorName}!'),
-                            backgroundColor: Colors.teal,
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
-                      onPressed: () {
-                        if (req.id != null) {
-                          _deletePartnerRequest(req.id!);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.sports_tennis_outlined),
+            activeIcon: Icon(Icons.sports_tennis),
+            label: 'Booking',
           ),
-        );
-      },
-    );
-  }
-
-  Widget _buildEmptyState(String title, String description) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.sports_soccer_outlined,
-            size: 80,
-            color: Colors.white.withAlpha(25),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.fitness_center_outlined),
+            activeIcon: Icon(Icons.fitness_center),
+            label: 'Latihan',
           ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: const TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month_outlined),
+            activeIcon: Icon(Icons.calendar_month),
+            label: 'Aktivitas',
           ),
-          const SizedBox(height: 8),
-          Text(
-            description,
-            style: const TextStyle(color: Colors.grey, fontSize: 13),
-            textAlign: TextAlign.center,
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
+            label: 'Profil',
           ),
         ],
       ),
+      // Floating Action Button to add matches, bookings or training clinics
+      floatingActionButton: _currentIndex == 0 || _currentIndex == 2 || _currentIndex == 3
+          ? FloatingActionButton(
+              backgroundColor: Colors.tealAccent,
+              foregroundColor: const Color(0xFF0F0F1E),
+              elevation: 8,
+              onPressed: () async {
+                // Prefill the corresponding tab based on current screen
+                int initialTab = 0; // Default to Mabar creation
+                if (_currentIndex == 2) {
+                  initialTab = 1; // Default to Latihan creation
+                }
+                
+                final result = await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => FormScreen(initialTab: initialTab)),
+                );
+                if (result == true) {
+                  _refreshAllScreens();
+                }
+              },
+              child: const Icon(Icons.add, size: 28),
+            )
+          : null,
     );
   }
 }
