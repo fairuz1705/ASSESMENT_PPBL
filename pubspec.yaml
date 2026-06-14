@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.12.0
+  sdk: ">=3.9.2 <4.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -37,6 +37,10 @@ dependencies:
   sqflite: ^2.3.3+1
   shared_preferences: ^2.2.3
   path: ^1.9.0
+  fl_chart: ^1.2.0
+  percent_indicator: ^4.2.5
+  confetti: ^0.8.0
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
