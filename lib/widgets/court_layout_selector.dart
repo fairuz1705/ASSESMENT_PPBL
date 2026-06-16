@@ -21,6 +21,8 @@ class CourtLayoutSelector extends StatefulWidget {
 
 class _CourtLayoutSelectorState extends State<CourtLayoutSelector> {
   CourtSurface _surface = CourtSurface.hard;
+  double _scale = 1.0;
+  double _previousScale = 1.0;
 
   void _cycleSurface() {
     setState(() {
@@ -79,15 +81,35 @@ class _CourtLayoutSelectorState extends State<CourtLayoutSelector> {
           ],
         ),
         const SizedBox(height: 6),
-        const Text(
-          '*Double-tap lapangan untuk mengganti jenis permukaan (Grass/Hard/Clay)',
-          style: TextStyle(color: Colors.grey, fontSize: 11, fontStyle: FontStyle.italic),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Expanded(
+              child: Text(
+                '*Double-tap untuk permukaan. Pinch untuk Zoom. Tap untuk pilih.',
+                style: TextStyle(color: Colors.grey, fontSize: 11, fontStyle: FontStyle.italic),
+              ),
+            ),
+            if (_scale != 1.0)
+              Text(
+                'Zoom: ${_scale.toStringAsFixed(1)}x',
+                style: const TextStyle(color: Colors.tealAccent, fontSize: 11, fontWeight: FontWeight.bold),
+              ),
+          ],
         ),
         const SizedBox(height: 12),
 
         // Court CustomPainter wrapped in Gestures
         GestureDetector(
           onDoubleTap: _cycleSurface,
+          onScaleStart: (details) {
+            _previousScale = _scale;
+          },
+          onScaleUpdate: (details) {
+            setState(() {
+              _scale = (_previousScale * details.scale).clamp(0.8, 2.5);
+            });
+          },
           onTapUp: (details) {
             // Determine which court was tapped based on touch coordinates
             final renderBox = context.findRenderObject() as RenderBox?;
@@ -96,9 +118,13 @@ class _CourtLayoutSelectorState extends State<CourtLayoutSelector> {
             final localPos = details.localPosition;
             final width = renderBox.size.width;
             
+            // Adjust localPos.dx for scale relative to center
+            final centerX = width / 2;
+            final adjustedX = centerX + (localPos.dx - centerX) / _scale;
+
             // We split the width by totalCourts to find which section was tapped
             final sectionWidth = width / widget.totalCourts;
-            int tappedCourt = (localPos.dx / sectionWidth).floor() + 1;
+            int tappedCourt = (adjustedX / sectionWidth).floor() + 1;
             
             // Clamp value
             if (tappedCourt < 1) tappedCourt = 1;
@@ -126,6 +152,7 @@ class _CourtLayoutSelectorState extends State<CourtLayoutSelector> {
                   totalCourts: widget.totalCourts,
                   selectedCourt: widget.selectedCourt,
                   surface: _surface,
+                  scale: _scale,
                 ),
               ),
             ),
@@ -140,15 +167,21 @@ class CourtPainter extends CustomPainter {
   final int totalCourts;
   final int selectedCourt;
   final CourtSurface surface;
+  final double scale;
 
   CourtPainter({
     required this.totalCourts,
     required this.selectedCourt,
     required this.surface,
+    required this.scale,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(scale);
+    canvas.translate(-size.width / 2, -size.height / 2);
     // 1. Get colors based on surface type
     Color courtColor;
     Color borderColor;
@@ -303,12 +336,14 @@ class CourtPainter extends CustomPainter {
         );
       }
     }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant CourtPainter oldDelegate) {
     return oldDelegate.totalCourts != totalCourts ||
         oldDelegate.selectedCourt != selectedCourt ||
-        oldDelegate.surface != surface;
+        oldDelegate.surface != surface ||
+        oldDelegate.scale != scale;
   }
 }

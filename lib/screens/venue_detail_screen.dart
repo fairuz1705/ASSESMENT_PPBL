@@ -7,6 +7,7 @@ import 'package:tubesppbl/helpers/venue_data.dart';
 import 'package:tubesppbl/models/booking_model.dart';
 import 'package:tubesppbl/screens/form_screen.dart';
 import 'package:tubesppbl/widgets/court_layout_selector.dart';
+import 'package:tubesppbl/widgets/slide_to_confirm.dart';
 
 class VenueDetailScreen extends StatefulWidget {
   final Venue venue;
@@ -683,24 +684,13 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                 ),
               ],
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.tealAccent,
-                foregroundColor: const Color(0xFF0F0F1E),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                elevation: 4,
-              ),
-              onPressed: _bookCourt,
-              child: const Row(
-                children: [
-                  Icon(Icons.payment, size: 18),
-                  SizedBox(width: 8),
-                  Text(
-                    'Pesan Sekarang',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                  ),
-                ],
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16.0),
+                child: SlideToConfirm(
+                  text: 'Slide untuk Memesan',
+                  onConfirm: _bookCourt,
+                ),
               ),
             ),
           ],

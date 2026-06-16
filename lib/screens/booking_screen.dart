@@ -52,6 +52,149 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
+  void _showVenueQuickPreview(Venue venue) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1E1E2E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          contentPadding: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header Banner
+              Container(
+                height: 110,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: venue.gradientColors,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      bottom: 12,
+                      left: 16,
+                      right: 16,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            venue.name,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            venue.address,
+                            style: const TextStyle(color: Colors.white70, fontSize: 10),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.star, color: Colors.amber, size: 16),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${venue.rating} / 5.0',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          '${venue.distance} km Terdekat',
+                          style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                    const Divider(color: Colors.white10, height: 20),
+                    const Text(
+                      'Fasilitas Lapangan:',
+                      style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 11),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: venue.facilities.map((fac) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2A2B3D),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.white.withAlpha(5)),
+                          ),
+                          child: Text(
+                            fac,
+                            style: const TextStyle(color: Colors.white70, fontSize: 9),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const Divider(color: Colors.white10, height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Tarif Mulai', style: TextStyle(color: Colors.grey, fontSize: 9)),
+                            Text(
+                              '${NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0).format(venue.pricePerHour)}/jam',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
+                          ],
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.tealAccent,
+                            foregroundColor: const Color(0xFF0F0F1E),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          ),
+                          onPressed: () {
+                            Navigator.pop(context);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => VenueDetailScreen(venue: venue)),
+                            ).then((booked) {
+                              if (booked == true) {
+                                widget.onBookingSuccess();
+                              }
+                            });
+                          },
+                          child: const Text('Pesan Sekarang', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,6 +256,10 @@ class _BookingScreenState extends State<BookingScreen> {
                     if (booked == true) {
                       widget.onBookingSuccess();
                     }
+                  },
+                  onLongPress: () {
+                    Feedback.forLongPress(context);
+                    _showVenueQuickPreview(venue);
                   },
                   child: Card(
                     color: const Color(0xFF1E1E2E),

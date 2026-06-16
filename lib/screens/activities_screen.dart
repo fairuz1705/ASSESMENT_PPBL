@@ -455,61 +455,117 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                 itemCount: _bookings.length,
                                 itemBuilder: (context, index) {
                                   final booking = _bookings[index];
-                                  return Card(
-                                    color: const Color(0xFF1E1E2E),
-                                    margin: const EdgeInsets.only(bottom: 12),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    child: ListTile(
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                      leading: CircleAvatar(
-                                        backgroundColor: const Color(0xFF2A2B3D),
-                                        child: Text(
-                                          _getSportEmoji(booking.sportType),
-                                          style: const TextStyle(fontSize: 20),
+                                  return Dismissible(
+                                    key: Key(booking.id.toString()),
+                                    direction: DismissDirection.endToStart,
+                                    background: Container(
+                                      alignment: Alignment.centerRight,
+                                      margin: const EdgeInsets.only(bottom: 12),
+                                      padding: const EdgeInsets.only(right: 20.0),
+                                      decoration: BoxDecoration(
+                                        color: Colors.redAccent.withAlpha(40),
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(color: Colors.redAccent.withAlpha(80)),
+                                      ),
+                                      child: const Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            'Geser untuk Hapus',
+                                            style: TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.bold),
+                                          ),
+                                          SizedBox(width: 8),
+                                          Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                                        ],
+                                      ),
+                                    ),
+                                    confirmDismiss: (direction) async {
+                                      return await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          backgroundColor: const Color(0xFF1E1E2E),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                          title: const Text('Batalkan Booking', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                                          content: const Text('Apakah Anda yakin ingin menghapus booking lapangan ini?', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(context, false),
+                                              child: const Text('Kembali', style: TextStyle(color: Colors.grey)),
+                                            ),
+                                            ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Colors.redAccent,
+                                                foregroundColor: Colors.white,
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                              ),
+                                              onPressed: () => Navigator.pop(context, true),
+                                              child: const Text('Hapus', style: TextStyle(fontWeight: FontWeight.bold)),
+                                            ),
+                                          ],
                                         ),
-                                      ),
-                                      title: Text(
-                                        booking.fieldName,
-                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-                                      ),
-                                      subtitle: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          const SizedBox(height: 4),
-                                          Row(
-                                            children: [
-                                              const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
-                                              const SizedBox(width: 4),
-                                              Text(booking.bookingDate, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                                            ],
+                                      ) ?? false;
+                                    },
+                                    onDismissed: (direction) {
+                                      if (booking.id != null) {
+                                        _deleteBooking(booking.id!);
+                                      }
+                                    },
+                                    child: Card(
+                                      color: const Color(0xFF1E1E2E),
+                                      margin: const EdgeInsets.only(bottom: 12),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      child: ListTile(
+                                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                        leading: CircleAvatar(
+                                          backgroundColor: const Color(0xFF2A2B3D),
+                                          child: Text(
+                                            _getSportEmoji(booking.sportType),
+                                            style: const TextStyle(fontSize: 20),
                                           ),
-                                          const SizedBox(height: 2),
-                                          Row(
-                                            children: [
-                                              const Icon(Icons.access_time, size: 12, color: Colors.grey),
-                                              const SizedBox(width: 4),
-                                              Text(booking.bookingTime, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                      trailing: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          IconButton(
-                                            icon: const Icon(Icons.edit_outlined, color: Colors.tealAccent, size: 20),
-                                            tooltip: 'Edit Jadwal Booking',
-                                            onPressed: () => _showEditBookingDialog(booking),
-                                          ),
-                                          IconButton(
-                                            icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
-                                            onPressed: () {
-                                              if (booking.id != null) {
-                                                _deleteBooking(booking.id!);
-                                              }
-                                            },
-                                          ),
-                                        ],
+                                        ),
+                                        title: Text(
+                                          booking.fieldName,
+                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                                        ),
+                                        subtitle: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
+                                                const SizedBox(width: 4),
+                                                Text(booking.bookingDate, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Row(
+                                              children: [
+                                                const Icon(Icons.access_time, size: 12, color: Colors.grey),
+                                                const SizedBox(width: 4),
+                                                Text(booking.bookingTime, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                        trailing: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            IconButton(
+                                              icon: const Icon(Icons.edit_outlined, color: Colors.tealAccent, size: 20),
+                                              tooltip: 'Edit Jadwal Booking',
+                                              onPressed: () => _showEditBookingDialog(booking),
+                                            ),
+                                            IconButton(
+                                              icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                                              onPressed: () {
+                                                if (booking.id != null) {
+                                                  _deleteBooking(booking.id!);
+                                                }
+                                              },
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   );
