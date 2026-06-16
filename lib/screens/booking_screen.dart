@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:tubesppbl/helpers/preference_helper.dart';
 import 'package:tubesppbl/helpers/venue_data.dart';
 import 'package:tubesppbl/screens/venue_detail_screen.dart';
@@ -186,7 +187,7 @@ class _BookingScreenState extends State<BookingScreen> {
                                     ],
                                   ),
                                   Text(
-                                    'Mulai Rp ${(venue.pricePerHour).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}/jam',
+                                    'Mulai ${NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0).format(venue.pricePerHour)}/jam',
                                     style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 12),
                                   ),
                                 ],

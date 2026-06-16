@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:table_calendar/table_calendar.dart';
+import 'package:intl/intl.dart';
 import 'package:tubesppbl/helpers/database_helper.dart';
 import 'package:tubesppbl/helpers/preference_helper.dart';
 import 'package:tubesppbl/helpers/venue_data.dart';
 import 'package:tubesppbl/models/booking_model.dart';
 import 'package:tubesppbl/screens/form_screen.dart';
+import 'package:tubesppbl/widgets/court_layout_selector.dart';
 
 class VenueDetailScreen extends StatefulWidget {
   final Venue venue;
@@ -19,6 +22,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
   late String _selectedSport;
   String _userName = 'Pemain Baru';
   String _favSport = 'Padel';
+  int _selectedCourt = 1;
 
   final List<String> _timeSlots = [
     '08:00 - 10:00',
@@ -31,31 +35,6 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
 
   // Mock booked slots for different dates (just to make the interface look active)
   final Set<String> _mockBookedSlots = {};
-
-  final Map<int, String> _indonesianDays = {
-    1: 'Sen',
-    2: 'Sel',
-    3: 'Rab',
-    4: 'Kam',
-    5: 'Jum',
-    6: 'Sab',
-    7: 'Min',
-  };
-
-  final Map<int, String> _indonesianMonths = {
-    1: 'Januari',
-    2: 'Februari',
-    3: 'Maret',
-    4: 'April',
-    5: 'Mei',
-    6: 'Juni',
-    7: 'Juli',
-    8: 'Agustus',
-    9: 'September',
-    10: 'Oktober',
-    11: 'November',
-    12: 'Desember',
-  };
 
   @override
   void initState() {
@@ -163,7 +142,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
     }
 
     final booking = Booking(
-      fieldName: "${widget.venue.name} ($_selectedSport)",
+      fieldName: "${widget.venue.name} - Lapangan $_selectedCourt ($_selectedSport)",
       bookingDate: _formatDateString(_selectedDate),
       bookingTime: _selectedTime!,
       sportType: _selectedSport,
@@ -542,67 +521,60 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                     'Pilih Tanggal Booking',
                     style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${_indonesianMonths[_selectedDate.month]} ${_selectedDate.year}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
-                  ),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    height: 80,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: 14, // Show next 2 weeks
-                      itemBuilder: (context, index) {
-                        final date = DateTime.now().add(Duration(days: index));
-                        final isSelected = date.year == _selectedDate.year &&
-                            date.month == _selectedDate.month &&
-                            date.day == _selectedDate.day;
-
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _selectedDate = date;
-                              _selectedTime = null; // Reset selected time when date changes
-                              _generateMockBookings();
-                            });
-                          },
-                          child: Container(
-                            width: 60,
-                            margin: const EdgeInsets.only(right: 8),
-                            decoration: BoxDecoration(
-                              color: isSelected ? Colors.tealAccent : const Color(0xFF1E1E2E),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isSelected ? Colors.tealAccent : Colors.white.withAlpha(10),
-                              ),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  _indonesianDays[date.weekday] ?? 'Sen',
-                                  style: TextStyle(
-                                    color: isSelected ? const Color(0xFF0F0F1E) : Colors.grey,
-                                    fontSize: 12,
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  date.day.toString().padLeft(2, '0'),
-                                  style: TextStyle(
-                                    color: isSelected ? const Color(0xFF0F0F1E) : Colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                  TableCalendar(
+                    firstDay: DateTime.now(),
+                    lastDay: DateTime.now().add(const Duration(days: 30)),
+                    focusedDay: _selectedDate,
+                    currentDay: DateTime.now(),
+                    calendarFormat: CalendarFormat.week,
+                    selectedDayPredicate: (day) {
+                      return isSameDay(_selectedDate, day);
+                    },
+                    onDaySelected: (selectedDay, focusedDay) {
+                      setState(() {
+                        _selectedDate = selectedDay;
+                        _selectedTime = null; // Reset selected time when date changes
+                        _generateMockBookings();
+                      });
+                    },
+                    headerStyle: const HeaderStyle(
+                      formatButtonVisible: false,
+                      titleCentered: true,
+                      titleTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      leftChevronIcon: Icon(Icons.chevron_left, color: Colors.tealAccent, size: 20),
+                      rightChevronIcon: Icon(Icons.chevron_right, color: Colors.tealAccent, size: 20),
                     ),
+                    calendarStyle: CalendarStyle(
+                      defaultTextStyle: const TextStyle(color: Colors.white70, fontSize: 13),
+                      weekendTextStyle: const TextStyle(color: Colors.white30, fontSize: 13),
+                      selectedDecoration: const BoxDecoration(
+                        color: Colors.tealAccent,
+                        shape: BoxShape.circle,
+                      ),
+                      selectedTextStyle: const TextStyle(color: Color(0xFF0F0F1E), fontWeight: FontWeight.bold),
+                      todayDecoration: BoxDecoration(
+                        color: Colors.tealAccent.withAlpha(50),
+                        shape: BoxShape.circle,
+                      ),
+                      todayTextStyle: const TextStyle(color: Colors.tealAccent),
+                    ),
+                    daysOfWeekStyle: const DaysOfWeekStyle(
+                      weekdayStyle: TextStyle(color: Colors.grey, fontSize: 11),
+                      weekendStyle: TextStyle(color: Colors.grey, fontSize: 11),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Court Visual Selector Map (CustomPainter)
+                  CourtLayoutSelector(
+                    totalCourts: 3,
+                    selectedCourt: _selectedCourt,
+                    onCourtSelected: (courtNum) {
+                      setState(() {
+                        _selectedCourt = courtNum;
+                      });
+                    },
                   ),
                   const SizedBox(height: 24),
 
@@ -706,7 +678,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                   style: TextStyle(color: Colors.grey, fontSize: 11),
                 ),
                 Text(
-                  'Rp ${(widget.venue.pricePerHour * 2).toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')} / 2 Jam',
+                  '${NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0).format(widget.venue.pricePerHour * 2)} / 2 Jam',
                   style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
                 ),
               ],

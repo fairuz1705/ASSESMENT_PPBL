@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:percent_indicator/percent_indicator.dart';
 import 'package:tubesppbl/helpers/database_helper.dart';
 import 'package:tubesppbl/helpers/preference_helper.dart';
 import 'package:tubesppbl/models/partner_model.dart';
+import 'package:tubesppbl/widgets/swipe_match_finder.dart';
 
 class MabarScreen extends StatefulWidget {
   final VoidCallback onProfilePressed;
@@ -19,6 +21,7 @@ class MabarScreenState extends State<MabarScreen> {
   Map<int, List<String>> _participantsMap = {}; // roomId -> participantNames
   
   bool _isLoading = true;
+  bool _isSwiperMode = false;
   String _selectedSportFilter = 'Semua';
   String _searchQuery = '';
   bool _sortByDistance = true; // true = Terdekat, false = Terbaru
@@ -166,322 +169,443 @@ class MabarScreenState extends State<MabarScreen> {
                   ),
                 ),
 
-                // Search Bar & Sort Toggle
+                // Segmented Toggle View (List vs Swiper)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                  child: Container(
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E1E2E),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _isSwiperMode = false;
+                              });
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: !_isSwiperMode
+                                    ? const Color(0xFF0D9488)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.format_list_bulleted,
+                                    size: 18,
+                                    color: !_isSwiperMode ? Colors.white : Colors.grey,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Daftar Feed',
+                                    style: TextStyle(
+                                      color: !_isSwiperMode ? Colors.white : Colors.grey,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _isSwiperMode = true;
+                              });
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: _isSwiperMode
+                                    ? const Color(0xFF0D9488)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.style,
+                                    size: 18,
+                                    color: _isSwiperMode ? Colors.white : Colors.grey,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'Match Finder',
+                                    style: TextStyle(
+                                      color: _isSwiperMode ? Colors.white : Colors.grey,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                if (!_isSwiperMode) ...[
+                  // Search Bar & Sort Toggle
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 45,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E1E2E),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: TextField(
+                              onChanged: (val) {
+                                setState(() {
+                                  _searchQuery = val;
+                                });
+                              },
+                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                              decoration: const InputDecoration(
+                                hintText: 'Cari tempat mabar atau pembuat...',
+                                hintStyle: TextStyle(color: Colors.white30, fontSize: 13),
+                                prefixIcon: Icon(Icons.search, color: Colors.grey, size: 20),
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(vertical: 12),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
                           height: 45,
                           decoration: BoxDecoration(
                             color: const Color(0xFF1E1E2E),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: TextField(
-                            onChanged: (val) {
+                          child: IconButton(
+                            tooltip: _sortByDistance ? 'Urutkan: Terdekat' : 'Urutkan: Terbaru',
+                            icon: Icon(
+                              _sortByDistance ? Icons.near_me : Icons.schedule,
+                              color: Colors.tealAccent,
+                            ),
+                            onPressed: () {
                               setState(() {
-                                _searchQuery = val;
+                                _sortByDistance = !_sortByDistance;
                               });
                             },
-                            style: const TextStyle(color: Colors.white, fontSize: 14),
-                            decoration: const InputDecoration(
-                              hintText: 'Cari tempat mabar atau pembuat...',
-                              hintStyle: TextStyle(color: Colors.white30, fontSize: 13),
-                              prefixIcon: Icon(Icons.search, color: Colors.grey, size: 20),
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(vertical: 12),
-                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        height: 45,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E2E),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: IconButton(
-                          tooltip: _sortByDistance ? 'Urutkan: Terdekat' : 'Urutkan: Terbaru',
-                          icon: Icon(
-                            _sortByDistance ? Icons.near_me : Icons.schedule,
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Categories Chips
+                  SizedBox(
+                    height: 38,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: _sportsFilterList.length,
+                      itemBuilder: (context, index) {
+                        final sport = _sportsFilterList[index];
+                        final isSelected = _selectedSportFilter == sport;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: ChoiceChip(
+                            label: Text(
+                              sport == 'Semua' ? 'Semua' : '${_getSportEmoji(sport)} $sport',
+                              style: TextStyle(
+                                color: isSelected ? const Color(0xFF0F0F1E) : Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                            selected: isSelected,
+                            selectedColor: Colors.tealAccent,
+                            backgroundColor: const Color(0xFF1E1E2E),
+                            checkmarkColor: Colors.transparent,
+                            onSelected: (selected) {
+                              if (selected) {
+                                setState(() {
+                                  _selectedSportFilter = sport;
+                                });
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Rooms list
+                  Expanded(
+                    child: filteredList.isEmpty
+                        ? _buildEmptyState(
+                            Icons.sports_basketball_outlined,
+                            'Tidak ada room mabar ditemukan.',
+                            'Cobalah mengubah filter atau cari tempat mabar lain. Atau buat room baru!',
+                          )
+                        : RefreshIndicator(
                             color: Colors.tealAccent,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _sortByDistance = !_sortByDistance;
-                            });
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
+                            backgroundColor: const Color(0xFF1E1E2E),
+                            onRefresh: loadAllData,
+                            child: ListView.builder(
+                              padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80),
+                              itemCount: filteredList.length,
+                              itemBuilder: (context, index) {
+                                final req = filteredList[index];
+                                final participants = _participantsMap[req.id] ?? [];
+                                final isJoined = participants.contains(_userName);
+                                final isCreator = req.creatorName == _userName;
+                                final slotsFilled = participants.length;
+                                final slotsLeft = req.slotsNeeded - slotsFilled;
+                                final isFull = slotsLeft <= 0;
 
-                // Categories Chips
-                SizedBox(
-                  height: 38,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _sportsFilterList.length,
-                    itemBuilder: (context, index) {
-                      final sport = _sportsFilterList[index];
-                      final isSelected = _selectedSportFilter == sport;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: ChoiceChip(
-                          label: Text(
-                            sport == 'Semua' ? 'Semua' : '${_getSportEmoji(sport)} $sport',
-                            style: TextStyle(
-                              color: isSelected ? const Color(0xFF0F0F1E) : Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
-                            ),
-                          ),
-                          selected: isSelected,
-                          selectedColor: Colors.tealAccent,
-                          backgroundColor: const Color(0xFF1E1E2E),
-                          checkmarkColor: Colors.transparent,
-                          onSelected: (selected) {
-                            if (selected) {
-                              setState(() {
-                                _selectedSportFilter = sport;
-                              });
-                            }
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Rooms list
-                Expanded(
-                  child: filteredList.isEmpty
-                      ? _buildEmptyState(
-                          Icons.sports_basketball_outlined,
-                          'Tidak ada room mabar ditemukan.',
-                          'Cobalah mengubah filter atau cari tempat mabar lain. Atau buat room baru!',
-                        )
-                      : RefreshIndicator(
-                          color: Colors.tealAccent,
-                          backgroundColor: const Color(0xFF1E1E2E),
-                          onRefresh: loadAllData,
-                          child: ListView.builder(
-                            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80),
-                            itemCount: filteredList.length,
-                            itemBuilder: (context, index) {
-                              final req = filteredList[index];
-                              final participants = _participantsMap[req.id] ?? [];
-                              final isJoined = participants.contains(_userName);
-                              final isCreator = req.creatorName == _userName;
-                              final slotsFilled = participants.length;
-                              final slotsLeft = req.slotsNeeded - slotsFilled;
-                              final isFull = slotsLeft <= 0;
-
-                              return Card(
-                                color: const Color(0xFF1E1E2E),
-                                margin: const EdgeInsets.only(bottom: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  side: isJoined
-                                      ? const BorderSide(color: Colors.teal, width: 1.5)
-                                      : BorderSide(color: Colors.white.withAlpha(10)),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // Card Header
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Container(
-                                                padding: const EdgeInsets.all(6),
-                                                decoration: BoxDecoration(
-                                                  color: Colors.teal.withAlpha(38),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                child: Text(
-                                                  _getSportEmoji(req.sportType),
-                                                  style: const TextStyle(fontSize: 16),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    req.creatorName,
-                                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                                                  ),
-                                                  const Text('Host Room', style: TextStyle(color: Colors.grey, fontSize: 10)),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                            decoration: BoxDecoration(
-                                              color: isFull
-                                                  ? Colors.redAccent.withAlpha(38)
-                                                  : Colors.amber.withAlpha(38),
-                                              borderRadius: BorderRadius.circular(10),
-                                            ),
-                                            child: Text(
-                                              isFull
-                                                  ? 'Penuh'
-                                                  : 'Sisa $slotsLeft Slot',
-                                              style: TextStyle(
-                                                color: isFull ? Colors.redAccent : Colors.amber,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 10,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const Divider(color: Colors.white10, height: 24),
-                                      
-                                      // Match Venue and Distance
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                return Card(
+                                  color: const Color(0xFF1E1E2E),
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    side: isJoined
+                                        ? const BorderSide(color: Colors.teal, width: 1.5)
+                                        : BorderSide(color: Colors.white.withAlpha(10)),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16.0),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // Card Header
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
                                               children: [
-                                                Text(
-                                                  'Mabar ${req.sportType}',
-                                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                                                Container(
+                                                  padding: const EdgeInsets.all(6),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.teal.withAlpha(38),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  child: Text(
+                                                    _getSportEmoji(req.sportType),
+                                                    style: const TextStyle(fontSize: 16),
+                                                  ),
                                                 ),
-                                                const SizedBox(height: 4),
-                                                Row(
+                                                const SizedBox(width: 8),
+                                                Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
-                                                    const Icon(Icons.pin_drop_outlined, size: 13, color: Colors.grey),
-                                                    const SizedBox(width: 4),
-                                                    Expanded(
-                                                      child: Text(
-                                                        req.venue,
-                                                        style: const TextStyle(color: Colors.grey, fontSize: 12),
-                                                        overflow: TextOverflow.ellipsis,
-                                                      ),
+                                                    Text(
+                                                      req.creatorName,
+                                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
                                                     ),
+                                                    const Text('Host Room', style: TextStyle(color: Colors.grey, fontSize: 10)),
                                                   ],
                                                 ),
                                               ],
                                             ),
-                                          ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                            decoration: BoxDecoration(
-                                              color: Colors.tealAccent.withAlpha(25),
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Text(
-                                              '${req.distanceKm} km',
-                                              style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 11),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 12),
-
-                                      // Date & Time
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
-                                          const SizedBox(width: 4),
-                                          Text(req.matchDate, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                                          const SizedBox(width: 16),
-                                          const Icon(Icons.access_time, size: 12, color: Colors.grey),
-                                          const SizedBox(width: 4),
-                                          Text(req.matchTime, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 16),
-
-                                      // Participant list stacked avatars
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              const Text('Pemain Terdaftar', style: TextStyle(color: Colors.grey, fontSize: 10)),
-                                              const SizedBox(height: 4),
-                                              _buildAvatarPile(req.creatorName, participants, req.slotsNeeded),
-                                            ],
-                                          ),
-                                          Row(
-                                            children: [
-                                              if (isCreator) ...[
-                                                IconButton(
-                                                  icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 22),
-                                                  onPressed: () {
-                                                    if (req.id != null) {
-                                                      _deletePartnerRequest(req.id!);
-                                                    }
-                                                  },
+                                            CircularPercentIndicator(
+                                              radius: 18.0,
+                                              lineWidth: 3.0,
+                                              percent: (slotsFilled / req.slotsNeeded).clamp(0.0, 1.0),
+                                              center: Text(
+                                                isFull ? '0' : '$slotsLeft',
+                                                style: TextStyle(
+                                                  color: isFull ? Colors.redAccent : Colors.tealAccent,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 9,
                                                 ),
-                                              ] else ...[
-                                                if (isJoined) ...[
-                                                  ElevatedButton(
-                                                    style: ElevatedButton.styleFrom(
-                                                      backgroundColor: Colors.transparent,
-                                                      foregroundColor: Colors.redAccent,
-                                                      shadowColor: Colors.transparent,
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius: BorderRadius.circular(8),
-                                                        side: const BorderSide(color: Colors.redAccent, width: 1),
-                                                      ),
-                                                    ),
-                                                    onPressed: () {
-                                                      if (req.id != null) {
-                                                        _leaveMatchRoom(req.id!);
-                                                      }
-                                                    },
-                                                    child: const Text('Batal Gabung', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                              ),
+                                              footer: Padding(
+                                                padding: const EdgeInsets.only(top: 2.0),
+                                                child: Text(
+                                                  isFull ? 'Penuh' : 'Slot',
+                                                  style: TextStyle(
+                                                    color: isFull ? Colors.redAccent : Colors.grey,
+                                                    fontSize: 7,
+                                                    fontWeight: FontWeight.bold,
                                                   ),
-                                                ] else ...[
-                                                  ElevatedButton(
-                                                    style: ElevatedButton.styleFrom(
-                                                      backgroundColor: isFull ? const Color(0xFF2A2B3D) : Colors.tealAccent,
-                                                      foregroundColor: isFull ? Colors.white30 : const Color(0xFF0F0F1E),
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius: BorderRadius.circular(8),
+                                                ),
+                                              ),
+                                              circularStrokeCap: CircularStrokeCap.round,
+                                              backgroundColor: Colors.white10,
+                                              progressColor: isFull ? Colors.redAccent : Colors.tealAccent,
+                                            ),
+                                          ],
+                                        ),
+                                        const Divider(color: Colors.white10, height: 24),
+                                        
+                                        // Match Venue and Distance
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    'Mabar ${req.sportType}',
+                                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                                                  ),
+                                                  const SizedBox(height: 4),
+                                                  Row(
+                                                    children: [
+                                                      const Icon(Icons.pin_drop_outlined, size: 13, color: Colors.grey),
+                                                      const SizedBox(width: 4),
+                                                      Expanded(
+                                                        child: Text(
+                                                          req.venue,
+                                                          style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
                                                       ),
-                                                    ),
-                                                    onPressed: isFull
-                                                        ? null
-                                                        : () {
-                                                            if (req.id != null) {
-                                                              _joinMatchRoom(req.id!);
-                                                            }
-                                                          },
-                                                    child: const Text('Gabung', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                                    ],
                                                   ),
                                                 ],
+                                              ),
+                                            ),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color: Colors.tealAccent.withAlpha(25),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                '${req.distanceKm} km',
+                                                style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 11),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 12),
+
+                                        // Date & Time
+                                        Row(
+                                          children: [
+                                            const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
+                                            const SizedBox(width: 4),
+                                            Text(req.matchDate, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                                            const SizedBox(width: 16),
+                                            const Icon(Icons.access_time, size: 12, color: Colors.grey),
+                                            const SizedBox(width: 4),
+                                            Text(req.matchTime, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 16),
+
+                                        // Participant list stacked avatars
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                const Text('Pemain Terdaftar', style: TextStyle(color: Colors.grey, fontSize: 10)),
+                                                const SizedBox(height: 4),
+                                                _buildAvatarPile(req.creatorName, participants, req.slotsNeeded),
                                               ],
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                            ),
+                                            Row(
+                                              children: [
+                                                if (isCreator) ...[
+                                                  IconButton(
+                                                    icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 22),
+                                                    onPressed: () {
+                                                      if (req.id != null) {
+                                                        _deletePartnerRequest(req.id!);
+                                                      }
+                                                    },
+                                                  ),
+                                                ] else ...[
+                                                  if (isJoined) ...[
+                                                    ElevatedButton(
+                                                      style: ElevatedButton.styleFrom(
+                                                        backgroundColor: Colors.transparent,
+                                                        foregroundColor: Colors.redAccent,
+                                                        shadowColor: Colors.transparent,
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(8),
+                                                          side: const BorderSide(color: Colors.redAccent, width: 1),
+                                                        ),
+                                                      ),
+                                                      onPressed: () {
+                                                        if (req.id != null) {
+                                                          _leaveMatchRoom(req.id!);
+                                                        }
+                                                      },
+                                                      child: const Text('Batal Gabung', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                                    ),
+                                                  ] else ...[
+                                                    ElevatedButton(
+                                                      style: ElevatedButton.styleFrom(
+                                                        backgroundColor: isFull ? const Color(0xFF2A2B3D) : Colors.tealAccent,
+                                                        foregroundColor: isFull ? Colors.white30 : const Color(0xFF0F0F1E),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(8),
+                                                        ),
+                                                      ),
+                                                      onPressed: isFull
+                                                          ? null
+                                                          : () {
+                                                              if (req.id != null) {
+                                                                _joinMatchRoom(req.id!);
+                                                              }
+                                                            },
+                                                      child: const Text('Gabung', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                                                    ),
+                                                  ],
+                                                ],
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                ),
+                  ),
+                ] else
+                  Expanded(
+                    child: SwipeMatchFinder(
+                      matchRooms: filteredList,
+                      participantsMap: _participantsMap,
+                      currentUserName: _userName,
+                      onSwipeRight: (room) {
+                        if (room.id != null) {
+                          _joinMatchRoom(room.id!);
+                        }
+                      },
+                      onSwipeLeft: (room) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Melewati mabar di ${room.venue}'),
+                            duration: const Duration(milliseconds: 800),
+                            backgroundColor: Colors.grey[850],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
               ],
             ),
     );
