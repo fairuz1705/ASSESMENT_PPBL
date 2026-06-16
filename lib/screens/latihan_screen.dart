@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:tubesppbl/helpers/database_helper.dart';
 import 'package:tubesppbl/helpers/preference_helper.dart';
 import 'package:tubesppbl/models/training_model.dart';
+import 'package:confetti/confetti.dart';
+import 'package:percent_indicator/percent_indicator.dart';
+import 'package:intl/intl.dart';
 
 class LatihanScreen extends StatefulWidget {
   final VoidCallback onProfilePressed;
@@ -28,10 +31,12 @@ class LatihanScreenState extends State<LatihanScreen> {
   // Map to store note controllers for inline editing
   final Map<int, TextEditingController> _notesControllers = {};
   final Map<int, bool> _isEditingNotes = {};
+  late ConfettiController _confettiController;
 
   @override
   void initState() {
     super.initState();
+    _confettiController = ConfettiController(duration: const Duration(seconds: 1));
     loadAllData();
   }
 
@@ -40,6 +45,7 @@ class LatihanScreenState extends State<LatihanScreen> {
     for (var controller in _notesControllers.values) {
       controller.dispose();
     }
+    _confettiController.dispose();
     super.dispose();
   }
 
@@ -78,7 +84,19 @@ class LatihanScreenState extends State<LatihanScreen> {
   Future<void> _toggleCompletion(PersonalTraining training) async {
     final newStatus = !training.isCompleted;
     await DatabaseHelper.instance.updatePersonalTrainingStatus(training.id!, newStatus);
+    if (newStatus) {
+      _confettiController.play();
+    }
     loadAllData();
+  }
+
+  String _formatDate(String dateStr) {
+    try {
+      final date = DateTime.parse(dateStr);
+      return DateFormat('dd MMM yyyy').format(date);
+    } catch (_) {
+      return dateStr;
+    }
   }
 
   Future<void> _saveNotes(int id) async {
@@ -147,10 +165,12 @@ class LatihanScreenState extends State<LatihanScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFF0F0F1E),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.tealAccent))
-          : Column(
-              children: [
+      body: Stack(
+        children: [
+          _isLoading
+              ? const Center(child: CircularProgressIndicator(color: Colors.tealAccent))
+              : Column(
+                  children: [
                                 Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Row(
@@ -227,14 +247,13 @@ class LatihanScreenState extends State<LatihanScreen> {
                           style: const TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                         const SizedBox(height: 12),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: LinearProgressIndicator(
-                            value: progressPercent,
-                            minHeight: 8,
-                            backgroundColor: Colors.white24,
-                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.tealAccent),
-                          ),
+                        LinearPercentIndicator(
+                          lineHeight: 8.0,
+                          percent: progressPercent,
+                          backgroundColor: Colors.white24,
+                          progressColor: Colors.tealAccent,
+                          barRadius: const Radius.circular(10),
+                          padding: EdgeInsets.zero,
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -454,7 +473,7 @@ class LatihanScreenState extends State<LatihanScreen> {
                                           const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
                                           const SizedBox(width: 4),
                                           Text(
-                                            item.date,
+                                            _formatDate(item.date),
                                             style: TextStyle(
                                               color: isCompleted ? Colors.white24 : Colors.white70,
                                               fontSize: 12,
@@ -563,9 +582,20 @@ class LatihanScreenState extends State<LatihanScreen> {
                             },
                           ),
                         ),
-                ),
+                 ),
               ],
             ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [Colors.tealAccent, Colors.purpleAccent, Colors.redAccent, Colors.orangeAccent, Colors.blueAccent],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

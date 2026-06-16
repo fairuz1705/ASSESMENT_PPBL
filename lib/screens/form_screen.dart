@@ -3,6 +3,7 @@ import 'package:tubesppbl/helpers/database_helper.dart';
 import 'package:tubesppbl/helpers/preference_helper.dart';
 import 'package:tubesppbl/models/partner_model.dart';
 import 'package:tubesppbl/models/training_model.dart';
+import 'package:tubesppbl/widgets/intensity_dial.dart';
 
 class FormScreen extends StatefulWidget {
   final String? prefilledVenue;
@@ -46,6 +47,7 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
   final _trainingTimeController = TextEditingController();
   final _trainingNotesController = TextEditingController();
   String _trainingSelectedSport = 'Padel';
+  double _selectedIntensity = 5.0;
 
   final List<String> _sportsList = ['Padel', 'Tennis', 'Futsal', 'Sepak Bola', 'Badminton', 'Basketball', 'Volleyball'];
 
@@ -178,7 +180,7 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
         sportType: _trainingSelectedSport,
         date: _trainingDateController.text.trim(),
         time: _trainingTimeController.text.trim(),
-        description: _trainingDescriptionController.text.trim(),
+        description: "[Intensitas: ${_selectedIntensity.toStringAsFixed(1)}/10] ${_trainingDescriptionController.text.trim()}",
         isCompleted: false,
         notes: _trainingNotesController.text.trim(),
       );
@@ -399,7 +401,23 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
             icon: Icons.assignment_outlined,
             validator: (value) => null, // Optional field
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: 24),
+          const Center(
+            child: Text(
+              'Target Intensitas Latihan (Seret Lingkaran)',
+              style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: IntensityDial(
+              initialValue: _selectedIntensity,
+              onChanged: (val) {
+                _selectedIntensity = val;
+              },
+            ),
+          ),
+          const SizedBox(height: 32),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.tealAccent,

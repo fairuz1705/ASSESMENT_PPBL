@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -7,7 +8,9 @@ plugins {
 android {
     namespace = "com.example.tubesppbl"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+
+    // Pastikan menggunakan ini agar otomatis mencari NDK lokal yang cocok:
+    ndkVersion = flutter.ndkVersion 
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -43,3 +46,4 @@ kotlin {
 flutter {
     source = "../.."
 }
+

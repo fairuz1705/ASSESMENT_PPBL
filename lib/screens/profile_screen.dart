@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:tubesppbl/helpers/database_helper.dart';
 import 'package:tubesppbl/helpers/preference_helper.dart';
+import 'package:tubesppbl/models/training_model.dart';
+import 'package:percent_indicator/percent_indicator.dart';
+import 'package:fl_chart/fl_chart.dart';
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback onProfileUpdated;
@@ -17,6 +21,10 @@ class ProfileScreenState extends State<ProfileScreen> {
   String _userLevel = 'Pemula';
   bool _isLoading = true;
 
+  List<PersonalTraining> _trainings = [];
+  int _completedCount = 0;
+  Map<String, int> _sportStats = {};
+
   @override
   void initState() {
     super.initState();
@@ -29,12 +37,27 @@ class ProfileScreenState extends State<ProfileScreen> {
     final favSport = await PreferenceHelper.getFavoriteSport();
     final userPhone = await PreferenceHelper.getUserPhone();
     final userLevel = await PreferenceHelper.getUserLevel();
+    
+    // Fetch trainings for stats
+    final trainings = await DatabaseHelper.instance.getPersonalTrainings();
+    final completed = trainings.where((t) => t.isCompleted).length;
+    
+    final Map<String, int> stats = {};
+    for (var t in trainings) {
+      if (t.isCompleted) {
+        stats[t.sportType] = (stats[t.sportType] ?? 0) + 1;
+      }
+    }
+
     if (!mounted) return;
     setState(() {
       _userName = userName;
       _favoriteSport = favSport;
       _userPhone = userPhone;
       _userLevel = userLevel;
+      _trainings = trainings;
+      _completedCount = completed;
+      _sportStats = stats;
       _isLoading = false;
     });
   }
@@ -311,6 +334,10 @@ class ProfileScreenState extends State<ProfileScreen> {
                   ),
                   const SizedBox(height: 32),
                   
+                  // STATS & ACHIEVEMENTS CARD
+                  _buildStatsAndAchievementsCard(),
+                  const SizedBox(height: 24),
+                  
                   // Info Box
                   Container(
                     padding: const EdgeInsets.all(20),
@@ -423,6 +450,325 @@ class ProfileScreenState extends State<ProfileScreen> {
                 style: const TextStyle(color: Colors.grey, fontSize: 11),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatsAndAchievementsCard() {
+    final hasCompletedOne = _completedCount >= 1;
+    final hasCompletedThree = _completedCount >= 3;
+    
+    final completedFavSportCount = _sportStats[_favoriteSport] ?? 0;
+    final hasFavSportBadge = completedFavSportCount >= 2;
+    
+    final distinctSportsCount = _sportStats.keys.length;
+    final hasVersatileBadge = distinctSportsCount >= 2;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E2E),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.bar_chart_outlined, color: Colors.tealAccent, size: 20),
+              SizedBox(width: 8),
+              Text(
+                'Statistik & Pencapaian',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              ),
+            ],
+          ),
+          const Divider(color: Colors.white10, height: 24),
+          
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildStatCounter('Total Rencana Latihan', '${_trainings.length}', Colors.grey),
+                    const SizedBox(height: 12),
+                    _buildStatCounter('Latihan Selesai', '$_completedCount', Colors.tealAccent),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              CircularPercentIndicator(
+                radius: 45.0,
+                lineWidth: 8.0,
+                percent: _trainings.isEmpty ? 0.0 : (_completedCount / _trainings.length).clamp(0.0, 1.0),
+                center: Text(
+                  _trainings.isEmpty ? '0%' : '${((_completedCount / _trainings.length) * 100).toInt()}%',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+                progressColor: Colors.tealAccent,
+                backgroundColor: Colors.white12,
+                circularStrokeCap: CircularStrokeCap.round,
+              ),
+            ],
+          ),
+          _buildSportBarChart(),
+          const SizedBox(height: 20),
+
+          const Text(
+            'Medali & Pencapaian Anda',
+            style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 12),
+          ),
+          const SizedBox(height: 10),
+
+          SizedBox(
+            height: 100,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                _buildBadgeItem(
+                  '🔥', 
+                  'Langkah Awal', 
+                  'Selesaikan 1 latihan mandiri', 
+                  hasCompletedOne,
+                  Colors.orangeAccent
+                ),
+                const SizedBox(width: 12),
+                _buildBadgeItem(
+                  '🏆', 
+                  'Disiplin Tinggi', 
+                  'Selesaikan 3 latihan mandiri', 
+                  hasCompletedThree,
+                  Colors.amberAccent
+                ),
+                const SizedBox(width: 12),
+                _buildBadgeItem(
+                  '👑', 
+                  'Spesialis $_favoriteSport', 
+                  'Selesaikan 2 latihan $_favoriteSport', 
+                  hasFavSportBadge,
+                  Colors.purpleAccent
+                ),
+                const SizedBox(width: 12),
+                _buildBadgeItem(
+                  '⚡', 
+                  'Serba Bisa', 
+                  'Selesaikan latihan di 2 cabang olahraga berbeda', 
+                  hasVersatileBadge,
+                  Colors.blueAccent
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatCounter(String title, String val, Color valColor) {
+    return Column(
+      children: [
+        Text(
+          val,
+          style: TextStyle(color: valColor, fontSize: 22, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          title,
+          style: const TextStyle(color: Colors.grey, fontSize: 11),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBadgeItem(String emoji, String title, String desc, bool isUnlocked, Color color) {
+    return GestureDetector(
+      onTap: () {
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              backgroundColor: const Color(0xFF1E1E2E),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircleAvatar(
+                    radius: 30,
+                    backgroundColor: isUnlocked ? color.withAlpha(38) : Colors.white10,
+                    child: Text(emoji, style: const TextStyle(fontSize: 32)),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    title,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    desc,
+                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isUnlocked ? Colors.teal.withAlpha(38) : Colors.red.withAlpha(38),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      isUnlocked ? 'Terbuka' : 'Terkunci',
+                      style: TextStyle(
+                        color: isUnlocked ? Colors.tealAccent : Colors.redAccent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Tutup', style: TextStyle(color: Colors.tealAccent)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+      child: Container(
+        width: 100,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: isUnlocked ? const Color(0xFF2A2B3D) : const Color(0xFF141424),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isUnlocked ? color.withAlpha(100) : Colors.white.withAlpha(10),
+            width: 1.5,
+          ),
+        ),
+        child: Opacity(
+          opacity: isUnlocked ? 1.0 : 0.4,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 24)),
+              const SizedBox(height: 6),
+              Text(
+                title,
+                style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                isUnlocked ? 'Terbuka' : 'Terkunci',
+                style: TextStyle(
+                  color: isUnlocked ? Colors.tealAccent : Colors.grey,
+                  fontSize: 8,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSportBarChart() {
+    final sports = ['Padel', 'Tennis', 'Futsal', 'Badminton'];
+    final colors = [Colors.tealAccent, Colors.blueAccent, Colors.orangeAccent, Colors.purpleAccent];
+    
+    List<BarChartGroupData> barGroups = [];
+    double maxVal = 1.0;
+    
+    for (int i = 0; i < sports.length; i++) {
+      final sport = sports[i];
+      final count = _sportStats[sport] ?? 0;
+      if (count > maxVal) {
+        maxVal = count.toDouble();
+      }
+      
+      barGroups.add(
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(
+              toY: count.toDouble(),
+              color: colors[i % colors.length],
+              width: 14,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(4),
+                topRight: Radius.circular(4),
+              ),
+              backDrawRodData: BackgroundBarChartRodData(
+                show: true,
+                toY: maxVal + 1,
+                color: Colors.white.withAlpha(10),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 24),
+        const Text(
+          'Grafik Latihan Selesai per Olahraga',
+          style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 12),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 130,
+          child: BarChart(
+            BarChartData(
+              alignment: BarChartAlignment.spaceAround,
+              maxY: maxVal + 1,
+              barTouchData: BarTouchData(enabled: false),
+              titlesData: FlTitlesData(
+                show: true,
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    getTitlesWidget: (double value, TitleMeta meta) {
+                      final idx = value.toInt();
+                      if (idx >= 0 && idx < sports.length) {
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6.0),
+                          child: Text(
+                            sports[idx],
+                            style: const TextStyle(color: Colors.grey, fontSize: 10, fontWeight: FontWeight.bold),
+                          ),
+                        );
+                      }
+                      return const Text('');
+                    },
+                    reservedSize: 24,
+                  ),
+                ),
+                leftTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+              ),
+              gridData: const FlGridData(show: false),
+              borderData: FlBorderData(show: false),
+              barGroups: barGroups,
+            ),
           ),
         ),
       ],
