@@ -4,6 +4,7 @@ import 'package:tubesppbl/helpers/preference_helper.dart';
 import 'package:tubesppbl/models/training_model.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:tubesppbl/main.dart';
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback onProfileUpdated;
@@ -70,15 +71,16 @@ class ProfileScreenState extends State<ProfileScreen> {
     final sportsList = ['Padel', 'Tennis', 'Futsal', 'Sepak Bola', 'Badminton', 'Basketball', 'Volleyball'];
     final levelsList = ['Pemula', 'Menengah', 'Lanjutan'];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2E),
+          backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text(
+          title: Text(
             'Edit Profil & Preferensi',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold),
           ),
           content: StatefulBuilder(
             builder: (context, setDialogState) {
@@ -87,19 +89,19 @@ class ProfileScreenState extends State<ProfileScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Nama Pemain',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: nameController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                       decoration: InputDecoration(
                         hintText: 'Masukkan nama Anda',
-                        hintStyle: const TextStyle(color: Colors.white30),
+                        hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.black38),
                         filled: true,
-                        fillColor: const Color(0xFF2A2B3D),
+                        fillColor: isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade100,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide.none,
@@ -108,20 +110,20 @@ class ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'No. Telepon / WhatsApp',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: phoneController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         hintText: 'Masukkan no HP',
-                        hintStyle: const TextStyle(color: Colors.white30),
+                        hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.black38),
                         filled: true,
-                        fillColor: const Color(0xFF2A2B3D),
+                        fillColor: isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade100,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide.none,
@@ -130,28 +132,28 @@ class ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Olahraga Favorit',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
                     ),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2A2B3D),
+                        color: isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade100,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: selectedSport,
-                          dropdownColor: const Color(0xFF1E1E2E),
-                          style: const TextStyle(color: Colors.white, fontSize: 16),
+                          dropdownColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 16),
                           icon: const Icon(Icons.arrow_drop_down, color: Colors.tealAccent),
                           isExpanded: true,
                           items: sportsList.map((String sport) {
                             return DropdownMenuItem<String>(
                               value: sport,
-                              child: Text(sport),
+                              child: Text(sport, style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
                             );
                           }).toList(),
                           onChanged: (newValue) {
@@ -165,28 +167,28 @@ class ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Tingkat Kemampuan (Level)',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
+                      style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
                     ),
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2A2B3D),
+                        color: isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade100,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: selectedLevel,
-                          dropdownColor: const Color(0xFF1E1E2E),
-                          style: const TextStyle(color: Colors.white, fontSize: 16),
+                          dropdownColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
+                          style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 16),
                           icon: const Icon(Icons.arrow_drop_down, color: Colors.tealAccent),
                           isExpanded: true,
                           items: levelsList.map((String level) {
                             return DropdownMenuItem<String>(
                               value: level,
-                              child: Text(level),
+                              child: Text(level, style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
                             );
                           }).toList(),
                           onChanged: (newValue) {
@@ -264,8 +266,9 @@ class ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1E),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: Colors.tealAccent))
           : SingleChildScrollView(
@@ -284,7 +287,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                           backgroundColor: Colors.tealAccent.withAlpha(25),
                           child: CircleAvatar(
                             radius: 48,
-                            backgroundColor: const Color(0xFF1E1E2E),
+                            backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
                             child: Text(
                               _getSportEmoji(_favoriteSport),
                               style: const TextStyle(fontSize: 48),
@@ -310,7 +313,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                   
                   Text(
                     _userName,
-                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Row(
@@ -323,14 +326,14 @@ class ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(width: 4),
                       Text(
                         'Minat: $_favoriteSport',
-                        style: const TextStyle(color: Colors.tealAccent, fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), fontSize: 13, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Level: $_userLevel  •  📞 $_userPhone',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
                   ),
                   const SizedBox(height: 32),
                   
@@ -338,27 +341,38 @@ class ProfileScreenState extends State<ProfileScreen> {
                   _buildStatsAndAchievementsCard(),
                   const SizedBox(height: 24),
                   
+                  // APP SETTINGS CARD
+                  _buildSettingsCard(),
+                  const SizedBox(height: 24),
+                  
                   // Info Box
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E2E),
+                      color: isDark ? const Color(0xFF1E1E2E) : Colors.white,
                       borderRadius: BorderRadius.circular(16),
+                      boxShadow: isDark ? null : [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(15),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        )
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Icon(Icons.info_outline, color: Colors.tealAccent, size: 20),
-                            SizedBox(width: 8),
+                            const Icon(Icons.info_outline, color: Colors.tealAccent, size: 20),
+                            const SizedBox(width: 8),
                             Text(
                               'Tentang SportLink Nearby',
-                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                              style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold, fontSize: 14),
                             ),
                           ],
                         ),
-                        const Divider(color: Colors.white10, height: 24),
+                        Divider(color: isDark ? Colors.white10 : Colors.black12, height: 24),
                         _buildInfoBullet('📍', 'Nearby Matches & Clinics', 'Cari mabar dan latihan terdekat berdasarkan jarak terdekat (km).'),
                         const SizedBox(height: 12),
                         _buildInfoBullet('👥', 'Host & Join Schedules', 'Buat atau gabung room mabar dan sesi latihan bersama pelatih berbayar.'),
@@ -431,6 +445,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildInfoBullet(String emoji, String title, String desc) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -442,12 +457,12 @@ class ProfileScreenState extends State<ProfileScreen> {
             children: [
               Text(
                 title,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold, fontSize: 13),
               ),
               const SizedBox(height: 2),
               Text(
                 desc,
-                style: const TextStyle(color: Colors.grey, fontSize: 11),
+                style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 11),
               ),
             ],
           ),
@@ -466,27 +481,35 @@ class ProfileScreenState extends State<ProfileScreen> {
     final distinctSportsCount = _sportStats.keys.length;
     final hasVersatileBadge = distinctSportsCount >= 2;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E2E),
+        color: isDark ? const Color(0xFF1E1E2E) : Colors.white,
         borderRadius: BorderRadius.circular(16),
+        boxShadow: isDark ? null : [
+          BoxShadow(
+            color: Colors.black.withAlpha(15),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          )
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            children: const [
-              Icon(Icons.bar_chart_outlined, color: Colors.tealAccent, size: 20),
-              SizedBox(width: 8),
+            children: [
+              const Icon(Icons.bar_chart_outlined, color: Colors.tealAccent, size: 20),
+              const SizedBox(width: 8),
               Text(
                 'Statistik & Pencapaian',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold, fontSize: 14),
               ),
             ],
           ),
-          const Divider(color: Colors.white10, height: 24),
+          Divider(color: isDark ? Colors.white10 : Colors.black12, height: 24),
           
           Row(
             children: [
@@ -507,10 +530,10 @@ class ProfileScreenState extends State<ProfileScreen> {
                 percent: _trainings.isEmpty ? 0.0 : (_completedCount / _trainings.length).clamp(0.0, 1.0),
                 center: Text(
                   _trainings.isEmpty ? '0%' : '${((_completedCount / _trainings.length) * 100).toInt()}%',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                  style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 progressColor: Colors.tealAccent,
-                backgroundColor: Colors.white12,
+                backgroundColor: isDark ? Colors.white12 : Colors.grey.shade300,
                 circularStrokeCap: CircularStrokeCap.round,
               ),
             ],
@@ -518,9 +541,9 @@ class ProfileScreenState extends State<ProfileScreen> {
           _buildSportBarChart(),
           const SizedBox(height: 20),
 
-          const Text(
+          Text(
             'Medali & Pencapaian Anda',
-            style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 12),
+            style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontWeight: FontWeight.bold, fontSize: 12),
           ),
           const SizedBox(height: 10),
 
@@ -569,6 +592,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildStatCounter(String title, String val, Color valColor) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
         Text(
@@ -578,38 +602,39 @@ class ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 4),
         Text(
           title,
-          style: const TextStyle(color: Colors.grey, fontSize: 11),
+          style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 11),
         ),
       ],
     );
   }
 
   Widget _buildBadgeItem(String emoji, String title, String desc, bool isUnlocked, Color color) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () {
         showDialog(
           context: context,
           builder: (context) {
             return AlertDialog(
-              backgroundColor: const Color(0xFF1E1E2E),
+              backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   CircleAvatar(
                     radius: 30,
-                    backgroundColor: isUnlocked ? color.withAlpha(38) : Colors.white10,
+                    backgroundColor: isUnlocked ? color.withAlpha(38) : (isDark ? Colors.white10 : Colors.grey.shade200),
                     child: Text(emoji, style: const TextStyle(fontSize: 32)),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     title,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                    style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     desc,
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
@@ -633,7 +658,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Tutup', style: TextStyle(color: Colors.tealAccent)),
+                  child: Text('Tutup', style: TextStyle(color: isDark ? Colors.tealAccent : const Color(0xFF0D9488))),
                 ),
               ],
             );
@@ -644,10 +669,12 @@ class ProfileScreenState extends State<ProfileScreen> {
         width: 100,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: isUnlocked ? const Color(0xFF2A2B3D) : const Color(0xFF141424),
+          color: isUnlocked 
+              ? (isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade100) 
+              : (isDark ? const Color(0xFF141424) : Colors.grey.shade200),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isUnlocked ? color.withAlpha(100) : Colors.white.withAlpha(10),
+            color: isUnlocked ? color.withAlpha(100) : (isDark ? Colors.white.withAlpha(10) : Colors.black.withAlpha(10)),
             width: 1.5,
           ),
         ),
@@ -660,7 +687,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 6),
               Text(
                 title,
-                style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 9, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -669,7 +696,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               Text(
                 isUnlocked ? 'Terbuka' : 'Terkunci',
                 style: TextStyle(
-                  color: isUnlocked ? Colors.tealAccent : Colors.grey,
+                  color: isUnlocked ? Colors.tealAccent : (isDark ? Colors.grey : Colors.black54),
                   fontSize: 8,
                   fontWeight: FontWeight.bold,
                 ),
@@ -677,6 +704,69 @@ class ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSettingsCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E1E2E) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: isDark ? null : [
+          BoxShadow(
+            color: Colors.black.withAlpha(15),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          )
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.settings_outlined, color: Colors.tealAccent, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'Pengaturan Aplikasi',
+                style: TextStyle(
+                  color: isDark ? Colors.white : Colors.black87,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+          Divider(color: isDark ? Colors.white10 : Colors.black12, height: 24),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              'Mode Gelap (Dark Mode)',
+              style: TextStyle(
+                color: isDark ? Colors.white : Colors.black87,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: Text(
+              isDark ? 'Menggunakan tampilan gelap' : 'Menggunakan tampilan terang',
+              style: TextStyle(
+                color: isDark ? Colors.grey : Colors.black54,
+                fontSize: 11,
+              ),
+            ),
+            value: isDark,
+            activeThumbColor: Colors.tealAccent,
+            onChanged: (bool value) {
+              SportLinkApp.of(context)?.toggleTheme(value);
+            },
+          ),
+        ],
       ),
     );
   }

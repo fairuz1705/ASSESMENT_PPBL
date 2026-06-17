@@ -201,24 +201,25 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1E),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F0F1E),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: Icon(Icons.arrow_back, color: isDark ? Colors.white : Colors.black87),
           onPressed: () => Navigator.pop(context, false),
         ),
-        title: const Text(
+        title: Text(
           'Tambah Aktivitas Baru',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold),
         ),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: Colors.tealAccent,
-          labelColor: Colors.tealAccent,
-          unselectedLabelColor: Colors.grey,
+          indicatorColor: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+          labelColor: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+          unselectedLabelColor: isDark ? Colors.grey : Colors.grey.shade600,
           labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
           tabs: const [
             Tab(text: 'Mabar'),
@@ -240,6 +241,7 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
 
   // Partner Request Form Widget (Mabar)
   Widget _buildPartnerForm() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Form(
       key: _partnerFormKey,
       child: ListView(
@@ -287,17 +289,17 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
             validator: (value) => value == null || value.trim().isEmpty ? 'Waktu mabar wajib diisi' : null,
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Jumlah Partner yang Dibutuhkan',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
+            style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
           ),
           const SizedBox(height: 8),
           Row(
             children: [
               CircleAvatar(
-                backgroundColor: const Color(0xFF1E1E2E),
+                backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.grey.shade200,
                 child: IconButton(
-                  icon: const Icon(Icons.remove, color: Colors.tealAccent),
+                  icon: Icon(Icons.remove, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
                   onPressed: () {
                     if (_partnerSlotsNeeded > 1) {
                       setState(() => _partnerSlotsNeeded--);
@@ -309,13 +311,13 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Text(
                   '$_partnerSlotsNeeded Orang',
-                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
               CircleAvatar(
-                backgroundColor: const Color(0xFF1E1E2E),
+                backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.grey.shade200,
                 child: IconButton(
-                  icon: const Icon(Icons.add, color: Colors.tealAccent),
+                  icon: Icon(Icons.add, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
                   onPressed: () {
                     if (_partnerSlotsNeeded < 22) {
                       setState(() => _partnerSlotsNeeded++);
@@ -347,6 +349,7 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
 
   // Training Session Form Widget (Latihan)
   Widget _buildTrainingForm() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Form(
       key: _trainingFormKey,
       child: ListView(
@@ -402,10 +405,10 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
             validator: (value) => null, // Optional field
           ),
           const SizedBox(height: 24),
-          const Center(
+          Center(
             child: Text(
               'Target Intensitas Latihan (Seret Lingkaran)',
-              style: TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.bold),
+              style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 12),
@@ -420,8 +423,8 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
           const SizedBox(height: 32),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.tealAccent,
-              foregroundColor: const Color(0xFF0F0F1E),
+              backgroundColor: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+              foregroundColor: isDark ? const Color(0xFF0F0F1E) : Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               elevation: 4,
@@ -445,24 +448,29 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
     required IconData icon,
     required String? Function(String?) validator,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(label, style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12)),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           validator: validator,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white30),
+            hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.black38),
             filled: true,
-            fillColor: const Color(0xFF1E1E2E),
-            prefixIcon: Icon(icon, color: Colors.tealAccent),
+            fillColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
+            prefixIcon: Icon(icon, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
+              borderSide: isDark ? BorderSide.none : BorderSide(color: Colors.grey.shade300),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: isDark ? BorderSide.none : BorderSide(color: Colors.grey.shade300),
             ),
           ),
         ),
@@ -477,26 +485,31 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
     required VoidCallback onTap,
     required String? Function(String?) validator,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(label, style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12)),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           validator: validator,
           readOnly: true,
           onTap: onTap,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: isDark ? Colors.white : Colors.black87),
           decoration: InputDecoration(
             hintText: 'Pilih tanggal...',
-            hintStyle: const TextStyle(color: Colors.white30),
+            hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.black38),
             filled: true,
-            fillColor: const Color(0xFF1E1E2E),
-            prefixIcon: const Icon(Icons.calendar_today, color: Colors.tealAccent),
+            fillColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
+            prefixIcon: Icon(Icons.calendar_today, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
+              borderSide: isDark ? BorderSide.none : BorderSide(color: Colors.grey.shade300),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: isDark ? BorderSide.none : BorderSide(color: Colors.grey.shade300),
             ),
           ),
         ),
@@ -511,28 +524,30 @@ class _FormScreenState extends State<FormScreen> with SingleTickerProviderStateM
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(label, style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12)),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E2E),
+            color: isDark ? const Color(0xFF1E1E2E) : Colors.white,
             borderRadius: BorderRadius.circular(12),
+            border: isDark ? null : Border.all(color: Colors.grey.shade300),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: value,
-              dropdownColor: const Color(0xFF1E1E2E),
-              style: const TextStyle(color: Colors.white, fontSize: 16),
-              icon: const Icon(Icons.arrow_drop_down, color: Colors.tealAccent),
+              dropdownColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 16),
+              icon: Icon(Icons.arrow_drop_down, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
               isExpanded: true,
               items: items.map((String val) {
                 return DropdownMenuItem<String>(
                   value: val,
-                  child: Text(val),
+                  child: Text(val, style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
                 );
               }).toList(),
               onChanged: onChanged,

@@ -189,6 +189,12 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final accentTeal = isDark ? Colors.tealAccent : const Color(0xFF0D9488);
+
     final activeRooms = _getActiveRooms();
 
     if (_cardIndex >= activeRooms.length) {
@@ -203,31 +209,31 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.teal.withAlpha(25),
-                  border: Border.all(color: Colors.tealAccent.withAlpha(50), width: 1.5),
+                  border: Border.all(color: accentTeal.withAlpha(50), width: 1.5),
                 ),
-                child: const FaIcon(
+                child: FaIcon(
                   FontAwesomeIcons.trophy,
                   size: 64,
-                  color: Colors.tealAccent,
+                  color: accentTeal,
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Semua Sudah Terbaca!',
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(color: mainText, fontSize: 18, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Tidak ada room mabar baru di sekitar Anda saat ini. Silakan buat mabar baru Anda sendiri!',
-                style: TextStyle(color: Colors.grey, fontSize: 13),
+                style: TextStyle(color: subText, fontSize: 13),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.tealAccent,
-                  foregroundColor: const Color(0xFF0F0F1E),
+                  backgroundColor: accentTeal,
+                  foregroundColor: isDark ? const Color(0xFF0F0F1E) : Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 ),
@@ -364,7 +370,7 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
               // Skip Button
               IconButton(
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E1E2E),
+                  backgroundColor: cardBg,
                   shadowColor: Colors.black45,
                   elevation: 6,
                   padding: const EdgeInsets.all(16),
@@ -380,24 +386,24 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
                 decoration: BoxDecoration(
                   color: Colors.teal.withAlpha(20),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.tealAccent.withAlpha(30)),
+                  border: Border.all(color: accentTeal.withAlpha(30)),
                 ),
                 child: Text(
                   '${_cardIndex + 1} / ${activeRooms.length} Mabar',
-                  style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 12),
+                  style: TextStyle(color: accentTeal, fontWeight: FontWeight.bold, fontSize: 12),
                 ),
               ),
 
               // Join Button
               IconButton(
                 style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E1E2E),
+                  backgroundColor: cardBg,
                   shadowColor: Colors.black45,
                   elevation: 6,
                   padding: const EdgeInsets.all(16),
-                  side: BorderSide(color: Colors.tealAccent.withAlpha(50), width: 1.5),
+                  side: BorderSide(color: accentTeal.withAlpha(50), width: 1.5),
                 ),
-                icon: const Icon(Icons.favorite, color: Colors.tealAccent, size: 28),
+                icon: Icon(Icons.favorite, color: accentTeal, size: 28),
                 onPressed: _swipeRight,
               ),
             ],
@@ -408,10 +414,11 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
   }
 
   Widget _buildOverlayBadge(String text, Color color) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F0F1E),
+        color: isDark ? const Color(0xFF0F0F1E) : Colors.white,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color, width: 3),
       ),
@@ -428,15 +435,24 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
   }
 
   Widget _buildCardContent(PartnerRequest room) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final white70OrBlack87 = isDark ? Colors.white70 : Colors.black87;
+    final white10OrBlack12 = isDark ? Colors.white10 : Colors.black12;
+    final innerBg = isDark ? const Color(0xFF0F0F1E) : Colors.grey.shade100;
+    final accentTeal = isDark ? Colors.tealAccent : const Color(0xFF0D9488);
+
     final participants = widget.participantsMap[room.id] ?? [];
     final slotsLeft = room.slotsNeeded - participants.length;
 
     return Card(
-      color: const Color(0xFF1E1E2E),
-      elevation: 8,
+      color: cardBg,
+      elevation: isDark ? 2 : 8,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: Colors.white.withAlpha(8), width: 1),
+        side: BorderSide(color: isDark ? Colors.white.withAlpha(8) : Colors.black.withAlpha(12), width: 1),
       ),
       child: Container(
         padding: const EdgeInsets.all(24.0),
@@ -444,8 +460,8 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
           borderRadius: BorderRadius.circular(24),
           gradient: LinearGradient(
             colors: [
-              const Color(0xFF1E1E2E),
-              const Color(0xFF161622),
+              cardBg,
+              isDark ? const Color(0xFF161622) : Colors.grey.shade100,
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -461,9 +477,9 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.teal.withAlpha(30),
+                    color: (isDark ? Colors.teal : const Color(0xFF0D9488)).withAlpha(30),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.tealAccent.withAlpha(40)),
+                    border: Border.all(color: accentTeal.withAlpha(40)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -475,7 +491,7 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
                       const SizedBox(width: 6),
                       Text(
                         room.sportType,
-                        style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 13),
+                        style: TextStyle(color: accentTeal, fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                     ],
                   ),
@@ -483,12 +499,12 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.tealAccent.withAlpha(20),
+                    color: accentTeal.withAlpha(20),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '${room.distanceKm} km',
-                    style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 11),
+                    style: TextStyle(color: accentTeal, fontWeight: FontWeight.bold, fontSize: 11),
                   ),
                 ),
               ],
@@ -501,10 +517,10 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF0F0F1E),
+                  color: innerBg,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.tealAccent.withAlpha(15),
+                      color: accentTeal.withAlpha(15),
                       blurRadius: 20,
                       spreadRadius: 5,
                     ),
@@ -513,7 +529,7 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
                 child: _getSportIcon(
                   room.sportType,
                   size: 72,
-                  color: Colors.tealAccent,
+                  color: accentTeal,
                 ),
               ),
             ),
@@ -522,8 +538,8 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
             // Match Title & Venue
             Text(
               'Mabar ${room.sportType}',
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: mainText,
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
@@ -531,12 +547,12 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(Icons.pin_drop_outlined, color: Colors.grey, size: 16),
+                Icon(Icons.pin_drop_outlined, color: subText, size: 16),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     room.venue,
-                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                    style: TextStyle(color: subText, fontSize: 14),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -548,34 +564,34 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF0F0F1E),
+                color: innerBg,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withAlpha(5)),
+                border: Border.all(color: white10OrBlack12),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_today, color: Colors.tealAccent, size: 16),
+                        Icon(Icons.calendar_today, color: accentTeal, size: 16),
                         const SizedBox(width: 8),
                         Text(
                           room.matchDate,
-                          style: const TextStyle(color: Colors.white70, fontSize: 12),
+                          style: TextStyle(color: white70OrBlack87, fontSize: 12),
                         ),
                       ],
                     ),
                   ),
-                  Container(height: 20, width: 1, color: Colors.white12),
+                  Container(height: 20, width: 1, color: white10OrBlack12),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Row(
                       children: [
-                        const Icon(Icons.access_time, color: Colors.tealAccent, size: 16),
+                        Icon(Icons.access_time, color: accentTeal, size: 16),
                         const SizedBox(width: 8),
                         Text(
                           room.matchTime,
-                          style: const TextStyle(color: Colors.white70, fontSize: 12),
+                          style: TextStyle(color: white70OrBlack87, fontSize: 12),
                         ),
                       ],
                     ),
@@ -592,14 +608,14 @@ class _SwipeMatchFinderState extends State<SwipeMatchFinder> with SingleTickerPr
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Pembuat Mabar',
-                      style: TextStyle(color: Colors.grey, fontSize: 11),
+                      style: TextStyle(color: subText, fontSize: 11),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       room.creatorName,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                   ],
                 ),

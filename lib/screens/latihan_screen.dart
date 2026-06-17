@@ -141,6 +141,7 @@ class LatihanScreenState extends State<LatihanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     // Calculate progress stats
     final totalSessions = _trainingList.length;
     final completedSessions = _trainingList.where((t) => t.isCompleted).length;
@@ -164,7 +165,7 @@ class LatihanScreenState extends State<LatihanScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1E),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           _isLoading
@@ -182,7 +183,7 @@ class LatihanScreenState extends State<LatihanScreen> {
                           Text('Personal Coaching • $_favoriteSport', style: const TextStyle(color: Colors.tealAccent, fontSize: 12, fontWeight: FontWeight.bold)),
                           Text(
                             'Halo, $_userName',
-                            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 20, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -274,8 +275,15 @@ class LatihanScreenState extends State<LatihanScreen> {
                   child: Container(
                     height: 45,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E2E),
+                      color: isDark ? const Color(0xFF1E1E2E) : Colors.white,
                       borderRadius: BorderRadius.circular(10),
+                      boxShadow: isDark ? null : [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(15),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        )
+                      ],
                     ),
                     child: TextField(
                       onChanged: (val) {
@@ -283,13 +291,13 @@ class LatihanScreenState extends State<LatihanScreen> {
                           _searchQuery = val;
                         });
                       },
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
-                      decoration: const InputDecoration(
+                      style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 14),
+                      decoration: InputDecoration(
                         hintText: 'Cari program latihan atau catatan...',
-                        hintStyle: TextStyle(color: Colors.white30, fontSize: 13),
-                        prefixIcon: Icon(Icons.search, color: Colors.grey, size: 20),
+                        hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.black45, fontSize: 13),
+                        prefixIcon: const Icon(Icons.search, color: Colors.grey, size: 20),
                         border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                     ),
                   ),
@@ -308,15 +316,22 @@ class LatihanScreenState extends State<LatihanScreen> {
                           label: Text(
                             status,
                             style: TextStyle(
-                              color: isSelected ? const Color(0xFF0F0F1E) : Colors.white,
+                              color: isSelected 
+                                  ? (isDark ? const Color(0xFF0F0F1E) : Colors.white) 
+                                  : (isDark ? Colors.white : Colors.black87),
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
                           ),
                           selected: isSelected,
-                          selectedColor: Colors.tealAccent,
-                          backgroundColor: const Color(0xFF1E1E2E),
+                          selectedColor: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                          backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
                           checkmarkColor: Colors.transparent,
+                          side: BorderSide(
+                            color: isSelected 
+                                ? Colors.transparent 
+                                : (isDark ? Colors.white.withAlpha(10) : Colors.grey.shade300),
+                          ),
                           onSelected: (selected) {
                             if (selected) {
                               setState(() {
@@ -347,15 +362,22 @@ class LatihanScreenState extends State<LatihanScreen> {
                           label: Text(
                             sport == 'Semua' ? 'Semua Sport' : '${_getSportEmoji(sport)} $sport',
                             style: TextStyle(
-                              color: isSelected ? const Color(0xFF0F0F1E) : Colors.white,
+                              color: isSelected 
+                                  ? (isDark ? const Color(0xFF0F0F1E) : Colors.white) 
+                                  : (isDark ? Colors.white : Colors.black87),
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
                           ),
                           selected: isSelected,
-                          selectedColor: Colors.tealAccent,
-                          backgroundColor: const Color(0xFF1E1E2E),
+                          selectedColor: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                          backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
                           checkmarkColor: Colors.transparent,
+                          side: BorderSide(
+                            color: isSelected 
+                                ? Colors.transparent 
+                                : (isDark ? Colors.white.withAlpha(10) : Colors.grey.shade300),
+                          ),
                           onSelected: (selected) {
                             if (selected) {
                               setState(() {
@@ -379,8 +401,8 @@ class LatihanScreenState extends State<LatihanScreen> {
                           'Tambahkan jadwal rencana latihan mandiri atau program latihan dari pelatih Anda menggunakan tombol +.',
                         )
                       : RefreshIndicator(
-                          color: Colors.tealAccent,
-                          backgroundColor: const Color(0xFF1E1E2E),
+                          color: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                          backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
                           onRefresh: loadAllData,
                           child: ListView.builder(
                             padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80),
@@ -392,14 +414,18 @@ class LatihanScreenState extends State<LatihanScreen> {
                               final isEditingNote = _isEditingNotes[item.id!] ?? false;
 
                               return Card(
-                                color: isCompleted ? const Color(0xFF141424) : const Color(0xFF1E1E2E),
+                                color: isCompleted 
+                                    ? (isDark ? const Color(0xFF141424) : Colors.grey.shade200) 
+                                    : (isDark ? const Color(0xFF1E1E2E) : Colors.white),
+                                elevation: isDark ? 0 : 2,
+                                shadowColor: Colors.black.withAlpha(50),
                                 margin: const EdgeInsets.only(bottom: 12),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
                                   side: BorderSide(
                                     color: isCompleted
                                         ? Colors.teal.withAlpha(50)
-                                        : Colors.white.withAlpha(10),
+                                        : (isDark ? Colors.white.withAlpha(10) : Colors.black.withAlpha(10)),
                                     width: 1.5,
                                   ),
                                 ),
@@ -438,7 +464,9 @@ class LatihanScreenState extends State<LatihanScreen> {
                                                 Text(
                                                   item.title,
                                                   style: TextStyle(
-                                                    color: isCompleted ? Colors.white30 : Colors.white,
+                                                    color: isCompleted 
+                                                        ? (isDark ? Colors.white30 : Colors.black38) 
+                                                        : (isDark ? Colors.white : Colors.black87),
                                                     fontWeight: FontWeight.bold,
                                                     fontSize: 15,
                                                     decoration: isCompleted ? TextDecoration.lineThrough : null,
@@ -447,7 +475,9 @@ class LatihanScreenState extends State<LatihanScreen> {
                                                 Text(
                                                   '${_getSportEmoji(item.sportType)} ${item.sportType}',
                                                   style: TextStyle(
-                                                    color: isCompleted ? Colors.white24 : Colors.tealAccent,
+                                                    color: isCompleted 
+                                                        ? (isDark ? Colors.white24 : Colors.black38) 
+                                                        : (isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.bold,
                                                   ),
@@ -475,7 +505,9 @@ class LatihanScreenState extends State<LatihanScreen> {
                                           Text(
                                             _formatDate(item.date),
                                             style: TextStyle(
-                                              color: isCompleted ? Colors.white24 : Colors.white70,
+                                              color: isCompleted 
+                                                  ? (isDark ? Colors.white24 : Colors.black38) 
+                                                  : (isDark ? Colors.white70 : Colors.black54),
                                               fontSize: 12,
                                             ),
                                           ),
@@ -485,19 +517,23 @@ class LatihanScreenState extends State<LatihanScreen> {
                                           Text(
                                             item.time,
                                             style: TextStyle(
-                                              color: isCompleted ? Colors.white24 : Colors.white70,
+                                              color: isCompleted 
+                                                  ? (isDark ? Colors.white24 : Colors.black38) 
+                                                  : (isDark ? Colors.white70 : Colors.black54),
                                               fontSize: 12,
                                             ),
                                           ),
                                         ],
                                       ),
                                       const SizedBox(height: 10),
-
+ 
                                       // Program Details (Description)
                                       Text(
                                         item.description,
                                         style: TextStyle(
-                                          color: isCompleted ? Colors.white24 : Colors.grey.shade300,
+                                          color: isCompleted 
+                                              ? (isDark ? Colors.white24 : Colors.black38) 
+                                              : (isDark ? Colors.grey.shade300 : Colors.black87),
                                           fontSize: 12,
                                           height: 1.4,
                                         ),
@@ -509,7 +545,9 @@ class LatihanScreenState extends State<LatihanScreen> {
                                         width: double.infinity,
                                         padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
-                                          color: isCompleted ? Colors.black12 : const Color(0xFF2A2B3D).withAlpha(150),
+                                          color: isCompleted 
+                                              ? (isDark ? Colors.black12 : Colors.grey.shade100) 
+                                              : (isDark ? const Color(0xFF2A2B3D).withAlpha(150) : Colors.grey.shade100),
                                           borderRadius: BorderRadius.circular(10),
                                         ),
                                         child: Column(
@@ -518,9 +556,9 @@ class LatihanScreenState extends State<LatihanScreen> {
                                             Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                const Text(
+                                                Text(
                                                   'Catatan & Evaluasi Latihan',
-                                                  style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 10),
+                                                  style: TextStyle(color: isDark ? Colors.grey : Colors.grey.shade600, fontWeight: FontWeight.bold, fontSize: 10),
                                                 ),
                                                 if (!isEditingNote)
                                                   GestureDetector(
@@ -531,7 +569,7 @@ class LatihanScreenState extends State<LatihanScreen> {
                                                     },
                                                     child: Text(
                                                       (item.notes ?? '').trim().isEmpty ? 'Tambah Catatan' : 'Edit',
-                                                      style: const TextStyle(color: Colors.tealAccent, fontSize: 10, fontWeight: FontWeight.bold),
+                                                      style: TextStyle(color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), fontSize: 10, fontWeight: FontWeight.bold),
                                                     ),
                                                   )
                                                 else
@@ -539,9 +577,9 @@ class LatihanScreenState extends State<LatihanScreen> {
                                                     onTap: () {
                                                       _saveNotes(item.id!);
                                                     },
-                                                    child: const Text(
+                                                    child: Text(
                                                       'Simpan',
-                                                      style: TextStyle(color: Colors.greenAccent, fontSize: 10, fontWeight: FontWeight.bold),
+                                                      style: TextStyle(color: isDark ? Colors.greenAccent : Colors.green.shade700, fontSize: 10, fontWeight: FontWeight.bold),
                                                     ),
                                                   ),
                                               ],
@@ -551,10 +589,10 @@ class LatihanScreenState extends State<LatihanScreen> {
                                               TextField(
                                                 controller: notesCtrl,
                                                 maxLines: 2,
-                                                style: const TextStyle(color: Colors.white, fontSize: 12),
-                                                decoration: const InputDecoration(
+                                                style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontSize: 12),
+                                                decoration: InputDecoration(
                                                   hintText: 'Tulis evaluasi (misal: servis masuk 70%, pegangan grip kencang)...',
-                                                  hintStyle: TextStyle(color: Colors.white30, fontSize: 11),
+                                                  hintStyle: TextStyle(color: isDark ? Colors.white30 : Colors.black38, fontSize: 11),
                                                   border: InputBorder.none,
                                                   isDense: true,
                                                   contentPadding: EdgeInsets.zero,
@@ -566,7 +604,9 @@ class LatihanScreenState extends State<LatihanScreen> {
                                                     ? 'Belum ada catatan evaluasi.'
                                                     : item.notes!,
                                                 style: TextStyle(
-                                                  color: (item.notes ?? '').trim().isEmpty ? Colors.white30 : Colors.white70,
+                                                  color: (item.notes ?? '').trim().isEmpty 
+                                                      ? (isDark ? Colors.white30 : Colors.black38) 
+                                                      : (isDark ? Colors.white70 : Colors.black87),
                                                   fontSize: 12,
                                                   fontStyle: (item.notes ?? '').trim().isEmpty ? FontStyle.italic : FontStyle.normal,
                                                 ),

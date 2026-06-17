@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 class SlideToConfirm extends StatefulWidget {
   final String text;
   final VoidCallback onConfirm;
-  final Color backgroundColor;
-  final Color sliderColor;
+  final Color? backgroundColor;
+  final Color? sliderColor;
 
   const SlideToConfirm({
     super.key,
     required this.text,
     required this.onConfirm,
-    this.backgroundColor = const Color(0xFF0F0F1E),
-    this.sliderColor = Colors.tealAccent,
+    this.backgroundColor,
+    this.sliderColor,
   });
 
   @override
@@ -24,6 +24,13 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final resolvedBg = widget.backgroundColor ?? (isDark ? const Color(0xFF0F0F1E) : Colors.grey.shade200);
+    final resolvedSlider = widget.sliderColor ?? (isDark ? Colors.tealAccent : const Color(0xFF0D9488));
+    final resolvedTextColor = isDark ? Colors.white70 : Colors.black54;
+    final resolvedSuccessColor = isDark ? Colors.tealAccent : const Color(0xFF0D9488);
+    final resolvedIconColor = isDark ? const Color(0xFF0F0F1E) : Colors.white;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final double maxPosition = constraints.maxWidth - 52; // Width of circular slider is 48 + 4 margin
@@ -33,9 +40,9 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
           width: double.infinity,
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: widget.backgroundColor,
+            color: resolvedBg,
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: Colors.white.withAlpha(10)),
+            border: Border.all(color: isDark ? Colors.white.withAlpha(10) : Colors.black.withAlpha(15)),
           ),
           child: Stack(
             children: [
@@ -44,7 +51,7 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
                 child: Text(
                   _isFinished ? 'Booking Diproses...' : widget.text,
                   style: TextStyle(
-                    color: _isFinished ? Colors.tealAccent : Colors.white70,
+                    color: _isFinished ? resolvedSuccessColor : resolvedTextColor,
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                     letterSpacing: 0.5,
@@ -93,19 +100,19 @@ class _SlideToConfirmState extends State<SlideToConfirm> {
                     width: 48,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: widget.sliderColor,
+                      color: resolvedSlider,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: widget.sliderColor.withAlpha(80),
+                          color: resolvedSlider.withAlpha(80),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         )
                       ]
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.arrow_forward_ios_rounded,
-                      color: Color(0xFF0F0F1E),
+                      color: resolvedIconColor,
                       size: 16,
                     ),
                   ),

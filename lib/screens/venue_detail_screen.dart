@@ -155,35 +155,42 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
   }
 
   void _showSuccessDialog(Booking booking) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final white70OrBlack87 = isDark ? Colors.white70 : Colors.black87;
+    final white10OrBlack12 = isDark ? Colors.white10 : Colors.black12;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2E),
+          backgroundColor: cardBg,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.check_circle, color: Colors.tealAccent, size: 70),
+              Icon(Icons.check_circle, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), size: 70),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Booking Berhasil!',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22),
+                style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 22),
               ),
               const SizedBox(height: 8),
               Text(
                 'Anda telah memesan lapangan di ${widget.venue.name}.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.grey, fontSize: 14),
+                style: TextStyle(color: subText, fontSize: 14),
               ),
-              const Divider(color: Colors.white10, height: 24),
+              Divider(color: white10OrBlack12, height: 24),
               _buildDetailRow(Icons.sports_tennis, 'Olahraga', booking.sportType),
               const SizedBox(height: 8),
               _buildDetailRow(Icons.calendar_today, 'Tanggal', booking.bookingDate),
               const SizedBox(height: 8),
               _buildDetailRow(Icons.access_time, 'Waktu', booking.bookingTime),
-              const Divider(color: Colors.white10, height: 24),
+              Divider(color: white10OrBlack12, height: 24),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -191,17 +198,17 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.teal.withAlpha(50)),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     Text(
                       'Butuh Lawan atau Teman Main?',
-                      style: TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 13),
+                      style: TextStyle(color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), fontWeight: FontWeight.bold, fontSize: 13),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'Buka room mabar untuk slot kosong Anda agar pemain lain di sekitar bisa bergabung!',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white70, fontSize: 11),
+                      style: TextStyle(color: white70OrBlack87, fontSize: 11),
                     ),
                   ],
                 ),
@@ -216,12 +223,12 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                 Navigator.pop(dialogContext); // Close Dialog
                 Navigator.pop(context, true); // Pop detail screen with reload trigger
               },
-              child: const Text('Nanti Saja', style: TextStyle(color: Colors.grey)),
+              child: Text('Nanti Saja', style: TextStyle(color: subText)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.tealAccent,
-                foregroundColor: const Color(0xFF0F0F1E),
+                backgroundColor: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                foregroundColor: isDark ? const Color(0xFF0F0F1E) : Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               onPressed: () {
@@ -251,16 +258,20 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
   }
 
   Widget _buildDetailRow(IconData icon, String label, String value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+
     return Row(
       children: [
-        Icon(icon, size: 16, color: Colors.tealAccent),
+        Icon(icon, size: 16, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
         const SizedBox(width: 8),
-        Text('$label:', style: const TextStyle(color: Colors.grey, fontSize: 13)),
+        Text('$label:', style: TextStyle(color: subText, fontSize: 13)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+            style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 13),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -270,14 +281,23 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = Theme.of(context).scaffoldBackgroundColor;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final white70OrBlack54 = isDark ? Colors.white70 : Colors.black54;
+    final white10OrBlack12 = isDark ? Colors.white10 : Colors.black12;
+    final white24OrBlack26 = isDark ? Colors.white24 : Colors.black26;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1E),
+      backgroundColor: scaffoldBg,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             expandedHeight: 220,
             pinned: true,
-            backgroundColor: const Color(0xFF0F0F1E),
+            backgroundColor: scaffoldBg,
             leading: CircleAvatar(
               backgroundColor: Colors.black45,
               child: IconButton(
@@ -353,24 +373,27 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E2E),
+                      color: cardBg,
                       borderRadius: BorderRadius.circular(16),
+                      boxShadow: isDark ? null : [
+                        BoxShadow(color: Colors.black.withAlpha(8), blurRadius: 8, offset: const Offset(0, 2))
+                      ],
                     ),
                     child: Column(
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.pin_drop_outlined, color: Colors.tealAccent),
+                            Icon(Icons.pin_drop_outlined, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 widget.venue.address,
-                                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                                style: TextStyle(color: white70OrBlack54, fontSize: 13),
                               ),
                             ),
                           ],
                         ),
-                        const Divider(color: Colors.white10, height: 24),
+                        Divider(color: white10OrBlack12, height: 24),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -380,19 +403,19 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                                 const SizedBox(width: 4),
                                 Text(
                                   '${widget.venue.rating} / 5.0',
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                  style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 14),
                                 ),
                               ],
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: Colors.tealAccent.withAlpha(25),
+                                color: (isDark ? Colors.tealAccent : const Color(0xFF0D9488)).withAlpha(25),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 '${widget.venue.distance} km Terdekat',
-                                style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 12),
+                                style: TextStyle(color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), fontWeight: FontWeight.bold, fontSize: 12),
                               ),
                             ),
                           ],
@@ -406,16 +429,19 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Colors.teal.withAlpha(40), Colors.teal.withAlpha(10)],
+                        colors: [
+                          (isDark ? Colors.teal : const Color(0xFF0D9488)).withAlpha(40),
+                          (isDark ? Colors.teal : const Color(0xFF0D9488)).withAlpha(10),
+                        ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.tealAccent.withAlpha(30)),
+                      border: Border.all(color: (isDark ? Colors.tealAccent : const Color(0xFF0D9488)).withAlpha(30)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.sports_soccer_outlined, color: Colors.tealAccent, size: 28),
+                        Icon(Icons.sports_soccer_outlined, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), size: 28),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -423,8 +449,8 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                             children: [
                               Text(
                                 'Rekomendasi untuk $_userName',
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: mainText,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -435,7 +461,7 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                                     ? 'Sesuai dengan olahraga favorit Anda: $_favSport'
                                     : 'Cobalah cabang olahraga baru hari ini!',
                                 style: TextStyle(
-                                  color: Colors.grey[400],
+                                  color: subText,
                                   fontSize: 11,
                                 ),
                               ),
@@ -449,9 +475,9 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
 
                   // Sport Selector (If venue offers multiple sports, e.g., Epicentrum has Padel & Tennis)
                   if (widget.venue.sports.length > 1) ...[
-                    const Text(
+                    Text(
                       'Pilih Cabang Olahraga',
-                      style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: mainText, fontSize: 15, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -463,13 +489,16 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                             label: Text(
                               '${_getSportEmoji(sport)} $sport',
                               style: TextStyle(
-                                color: isSelected ? const Color(0xFF0F0F1E) : Colors.white,
+                                color: isSelected 
+                                    ? (isDark ? const Color(0xFF0F0F1E) : Colors.white) 
+                                    : (isDark ? Colors.white : Colors.black87),
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             selected: isSelected,
-                            selectedColor: Colors.tealAccent,
-                            backgroundColor: const Color(0xFF1E1E2E),
+                            selectedColor: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                            backgroundColor: cardBg,
+                            side: isDark ? BorderSide.none : BorderSide(color: Colors.black.withAlpha(15)),
                             onSelected: (selected) {
                               if (selected) {
                                 setState(() {
@@ -485,9 +514,9 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                   ],
 
                   // Facilities Section
-                  const Text(
+                  Text(
                     'Fasilitas Lapangan',
-                    style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: mainText, fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
@@ -497,18 +526,18 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1E1E2E),
+                          color: cardBg,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.white.withAlpha(10)),
+                          border: Border.all(color: white10OrBlack12),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(_getFacilityIcon(fac), size: 16, color: Colors.tealAccent),
+                            Icon(_getFacilityIcon(fac), size: 16, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
                             const SizedBox(width: 6),
                             Text(
                               fac,
-                              style: const TextStyle(color: Colors.white70, fontSize: 12),
+                              style: TextStyle(color: white70OrBlack54, fontSize: 12),
                             ),
                           ],
                         ),
@@ -518,9 +547,9 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                   const SizedBox(height: 24),
 
                   // Calendar Date Selector
-                  const Text(
+                  Text(
                     'Pilih Tanggal Booking',
-                    style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: mainText, fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   TableCalendar(
@@ -539,30 +568,30 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                         _generateMockBookings();
                       });
                     },
-                    headerStyle: const HeaderStyle(
+                    headerStyle: HeaderStyle(
                       formatButtonVisible: false,
                       titleCentered: true,
-                      titleTextStyle: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                      leftChevronIcon: Icon(Icons.chevron_left, color: Colors.tealAccent, size: 20),
-                      rightChevronIcon: Icon(Icons.chevron_right, color: Colors.tealAccent, size: 20),
+                      titleTextStyle: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 14),
+                      leftChevronIcon: Icon(Icons.chevron_left, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), size: 20),
+                      rightChevronIcon: Icon(Icons.chevron_right, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), size: 20),
                     ),
                     calendarStyle: CalendarStyle(
-                      defaultTextStyle: const TextStyle(color: Colors.white70, fontSize: 13),
-                      weekendTextStyle: const TextStyle(color: Colors.white30, fontSize: 13),
-                      selectedDecoration: const BoxDecoration(
-                        color: Colors.tealAccent,
+                      defaultTextStyle: TextStyle(color: mainText, fontSize: 13),
+                      weekendTextStyle: TextStyle(color: subText, fontSize: 13),
+                      selectedDecoration: BoxDecoration(
+                        color: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
                         shape: BoxShape.circle,
                       ),
-                      selectedTextStyle: const TextStyle(color: Color(0xFF0F0F1E), fontWeight: FontWeight.bold),
+                      selectedTextStyle: TextStyle(color: isDark ? const Color(0xFF0F0F1E) : Colors.white, fontWeight: FontWeight.bold),
                       todayDecoration: BoxDecoration(
-                        color: Colors.tealAccent.withAlpha(50),
+                        color: (isDark ? Colors.tealAccent : const Color(0xFF0D9488)).withAlpha(50),
                         shape: BoxShape.circle,
                       ),
-                      todayTextStyle: const TextStyle(color: Colors.tealAccent),
+                      todayTextStyle: TextStyle(color: isDark ? Colors.tealAccent : const Color(0xFF0D9488)),
                     ),
-                    daysOfWeekStyle: const DaysOfWeekStyle(
-                      weekdayStyle: TextStyle(color: Colors.grey, fontSize: 11),
-                      weekendStyle: TextStyle(color: Colors.grey, fontSize: 11),
+                    daysOfWeekStyle: DaysOfWeekStyle(
+                      weekdayStyle: TextStyle(color: subText, fontSize: 11),
+                      weekendStyle: TextStyle(color: subText, fontSize: 11),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -580,9 +609,9 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                   const SizedBox(height: 24),
 
                   // Time Slots Section
-                  const Text(
+                  Text(
                     'Pilih Jadwal Main (Sesi 2 Jam)',
-                    style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: mainText, fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   GridView.builder(
@@ -611,17 +640,17 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             color: isBooked
-                                ? const Color(0xFF161622)
+                                ? (isDark ? const Color(0xFF161622) : Colors.grey.shade300)
                                 : isSelected
-                                    ? Colors.tealAccent.withAlpha(38)
-                                    : const Color(0xFF1E1E2E),
+                                    ? (isDark ? Colors.tealAccent.withAlpha(38) : const Color(0xFF0D9488).withAlpha(38))
+                                    : cardBg,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: isBooked
                                   ? Colors.transparent
                                   : isSelected
-                                      ? Colors.tealAccent
-                                      : Colors.white.withAlpha(10),
+                                      ? (isDark ? Colors.tealAccent : const Color(0xFF0D9488))
+                                      : white10OrBlack12,
                             ),
                           ),
                           child: Center(
@@ -632,10 +661,10 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                                   slot,
                                   style: TextStyle(
                                     color: isBooked
-                                        ? Colors.white24
+                                        ? white24OrBlack26
                                         : isSelected
-                                            ? Colors.tealAccent
-                                            : Colors.white,
+                                            ? (isDark ? Colors.tealAccent : const Color(0xFF0D9488))
+                                            : mainText,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
                                   ),
@@ -664,8 +693,11 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
       bottomNavigationBar: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E2E),
-          border: Border(top: BorderSide(color: Colors.white.withAlpha(10))),
+          color: cardBg,
+          border: Border(top: BorderSide(color: white10OrBlack12)),
+          boxShadow: isDark ? null : [
+            BoxShadow(color: Colors.black.withAlpha(5), blurRadius: 8, offset: const Offset(0, -2))
+          ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -674,13 +706,13 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Tarif Lapangan',
-                  style: TextStyle(color: Colors.grey, fontSize: 11),
+                  style: TextStyle(color: subText, fontSize: 11),
                 ),
                 Text(
                   '${NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0).format(widget.venue.pricePerHour * 2)} / 2 Jam',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                  style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 18),
                 ),
               ],
             ),

@@ -82,6 +82,12 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
   }
 
   Future<void> _showEditBookingDialog(Booking booking) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final white70OrBlack54 = isDark ? Colors.white70 : Colors.black54;
+
     final List<String> timeSlots = [
       '08:00 - 10:00',
       '10:00 - 12:00',
@@ -119,7 +125,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
 
     await showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E1E2E),
+      backgroundColor: cardBg,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -141,12 +147,12 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Edit Jadwal Booking',
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: mainText, fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, color: Colors.grey),
+                        icon: Icon(Icons.close, color: subText),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -154,12 +160,12 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                   const SizedBox(height: 8),
                   Text(
                     booking.fieldName,
-                    style: const TextStyle(color: Colors.tealAccent, fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), fontSize: 13, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                   
                   // Date Selection Button
-                  const Text('Tanggal Main', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                  Text('Tanggal Main', style: TextStyle(color: subText, fontSize: 12)),
                   const SizedBox(height: 8),
                   GestureDetector(
                     onTap: () async {
@@ -171,12 +177,19 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                         builder: (context, child) {
                           return Theme(
                             data: Theme.of(context).copyWith(
-                              colorScheme: const ColorScheme.dark(
-                                primary: Color(0xFF0D9488),
-                                onPrimary: Colors.white,
-                                surface: Color(0xFF1E1E2E),
-                                onSurface: Colors.white,
-                              ),
+                              colorScheme: isDark
+                                ? const ColorScheme.dark(
+                                    primary: Color(0xFF0D9488),
+                                    onPrimary: Colors.white,
+                                    surface: Color(0xFF1E1E2E),
+                                    onSurface: Colors.white,
+                                  )
+                                : const ColorScheme.light(
+                                    primary: Color(0xFF0D9488),
+                                    onPrimary: Colors.white,
+                                    surface: Colors.white,
+                                    onSurface: Colors.black87,
+                                  ),
                             ),
                             child: child!,
                           );
@@ -204,19 +217,19 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F0F1E),
+                        color: isDark ? const Color(0xFF0F0F1E) : Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today, color: Colors.tealAccent, size: 18),
+                          Icon(Icons.calendar_today, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), size: 18),
                           const SizedBox(width: 12),
                           Text(
                             "${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}",
-                            style: const TextStyle(color: Colors.white, fontSize: 14),
+                            style: TextStyle(color: mainText, fontSize: 14),
                           ),
                           const Spacer(),
-                          const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                          Icon(Icons.arrow_drop_down, color: subText),
                         ],
                       ),
                     ),
@@ -224,9 +237,9 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                   const SizedBox(height: 20),
 
                   // Slot Selection Title
-                  const Text(
+                  Text(
                     'Ketersediaan Sesi (2 Jam)',
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                    style: TextStyle(color: subText, fontSize: 12),
                   ),
                   const SizedBox(height: 10),
 
@@ -257,17 +270,17 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             color: isBooked
-                                ? const Color(0xFF141424)
+                                ? (isDark ? const Color(0xFF141424) : Colors.grey.shade300)
                                 : isSelected
-                                    ? Colors.tealAccent.withAlpha(38)
-                                    : const Color(0xFF0F0F1E),
+                                    ? Colors.teal.withAlpha(38)
+                                    : (isDark ? const Color(0xFF0F0F1E) : Colors.grey.shade100),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: isBooked
                                   ? Colors.transparent
                                   : isSelected
-                                      ? Colors.tealAccent
-                                      : Colors.white.withAlpha(10),
+                                      ? (isDark ? Colors.tealAccent : const Color(0xFF0D9488))
+                                      : (isDark ? Colors.white.withAlpha(10) : Colors.black.withAlpha(15)),
                             ),
                           ),
                           child: Center(
@@ -278,10 +291,10 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                   slot,
                                   style: TextStyle(
                                     color: isBooked
-                                        ? Colors.white24
+                                        ? (isDark ? Colors.white24 : Colors.black26)
                                         : isSelected
-                                            ? Colors.tealAccent
-                                            : Colors.white70,
+                                            ? (isDark ? Colors.tealAccent : const Color(0xFF0D9488))
+                                            : white70OrBlack54,
                                     fontSize: 12,
                                     fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                     decoration: isBooked ? TextDecoration.lineThrough : null,
@@ -291,7 +304,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                 Text(
                                   isBooked ? 'Penuh' : 'Tersedia',
                                   style: TextStyle(
-                                    color: isBooked ? Colors.redAccent.withAlpha(150) : Colors.tealAccent,
+                                    color: isBooked ? Colors.redAccent.withAlpha(150) : const Color(0xFF0D9488),
                                     fontSize: 9,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -310,8 +323,8 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.tealAccent,
-                        foregroundColor: const Color(0xFF0F0F1E),
+                        backgroundColor: const Color(0xFF0D9488),
+                        foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         disabledBackgroundColor: Colors.teal.withAlpha(100),
@@ -369,10 +382,17 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = Theme.of(context).scaffoldBackgroundColor;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final white10OrBlack12 = isDark ? Colors.white10 : Colors.black12;
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0F0F1E),
+        backgroundColor: scaffoldBg,
         body: _isLoading
             ? const Center(child: CircularProgressIndicator(color: Colors.tealAccent))
             : Column(
@@ -387,24 +407,31 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Jadwal Saya • $_favoriteSport', style: const TextStyle(color: Colors.tealAccent, fontSize: 12, fontWeight: FontWeight.bold)),
-                              const Text(
+                              Text(
+                                'Jadwal Saya • $_favoriteSport',
+                                style: TextStyle(
+                                  color: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
                                 'Aktivitas Olahraga',
-                                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: mainText, fontSize: 20, fontWeight: FontWeight.bold),
                               ),
                             ],
                           ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              const Text(
+                              Text(
                                 'Pemain',
-                                style: TextStyle(color: Colors.grey, fontSize: 11),
+                                style: TextStyle(color: subText, fontSize: 11),
                               ),
                               Text(
                                 _userName,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: mainText,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -420,8 +447,11 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E2E),
+                      color: cardBg,
                       borderRadius: BorderRadius.circular(12),
+                      boxShadow: isDark ? null : [
+                        BoxShadow(color: Colors.black.withAlpha(10), blurRadius: 4, offset: const Offset(0, 2))
+                      ],
                     ),
                     child: TabBar(
                       indicator: BoxDecoration(
@@ -429,7 +459,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                         color: const Color(0xFF0D9488),
                       ),
                       labelColor: Colors.white,
-                      unselectedLabelColor: Colors.grey,
+                      unselectedLabelColor: subText,
                       labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                       isScrollable: false,
                       tabs: const [
@@ -483,14 +513,14 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                       return await showDialog<bool>(
                                         context: context,
                                         builder: (context) => AlertDialog(
-                                          backgroundColor: const Color(0xFF1E1E2E),
+                                          backgroundColor: cardBg,
                                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                          title: const Text('Batalkan Booking', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                                          content: const Text('Apakah Anda yakin ingin menghapus booking lapangan ini?', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                                          title: Text('Batalkan Booking', style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 16)),
+                                          content: Text('Apakah Anda yakin ingin menghapus booking lapangan ini?', style: TextStyle(color: subText, fontSize: 13)),
                                           actions: [
                                             TextButton(
                                               onPressed: () => Navigator.pop(context, false),
-                                              child: const Text('Kembali', style: TextStyle(color: Colors.grey)),
+                                              child: Text('Kembali', style: TextStyle(color: subText)),
                                             ),
                                             ElevatedButton(
                                               style: ElevatedButton.styleFrom(
@@ -511,13 +541,17 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                       }
                                     },
                                     child: Card(
-                                      color: const Color(0xFF1E1E2E),
+                                      color: cardBg,
                                       margin: const EdgeInsets.only(bottom: 12),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      elevation: isDark ? 0 : 2,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        side: isDark ? BorderSide.none : BorderSide(color: Colors.black.withAlpha(15)),
+                                      ),
                                       child: ListTile(
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                         leading: CircleAvatar(
-                                          backgroundColor: const Color(0xFF2A2B3D),
+                                          backgroundColor: isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade200,
                                           child: Text(
                                             _getSportEmoji(booking.sportType),
                                             style: const TextStyle(fontSize: 20),
@@ -525,7 +559,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                         ),
                                         title: Text(
                                           booking.fieldName,
-                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                                          style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 15),
                                         ),
                                         subtitle: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,17 +567,17 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                             const SizedBox(height: 4),
                                             Row(
                                               children: [
-                                                const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
+                                                Icon(Icons.calendar_today, size: 12, color: subText),
                                                 const SizedBox(width: 4),
-                                                Text(booking.bookingDate, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                                Text(booking.bookingDate, style: TextStyle(color: subText, fontSize: 12)),
                                               ],
                                             ),
                                             const SizedBox(height: 2),
                                             Row(
                                               children: [
-                                                const Icon(Icons.access_time, size: 12, color: Colors.grey),
+                                                Icon(Icons.access_time, size: 12, color: subText),
                                                 const SizedBox(width: 4),
-                                                Text(booking.bookingTime, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                                Text(booking.bookingTime, style: TextStyle(color: subText, fontSize: 12)),
                                               ],
                                             ),
                                           ],
@@ -552,7 +586,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             IconButton(
-                                              icon: const Icon(Icons.edit_outlined, color: Colors.tealAccent, size: 20),
+                                              icon: Icon(Icons.edit_outlined, color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), size: 20),
                                               tooltip: 'Edit Jadwal Booking',
                                               onPressed: () => _showEditBookingDialog(booking),
                                             ),
@@ -587,9 +621,13 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                   final isCreator = req.creatorName == _userName;
                                   
                                   return Card(
-                                    color: const Color(0xFF1E1E2E),
+                                    color: cardBg,
                                     margin: const EdgeInsets.only(bottom: 12),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    elevation: isDark ? 0 : 2,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: isDark ? BorderSide.none : BorderSide(color: Colors.black.withAlpha(15)),
+                                    ),
                                     child: Padding(
                                       padding: const EdgeInsets.all(16.0),
                                       child: Column(
@@ -607,7 +645,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                                   const SizedBox(width: 8),
                                                   Text(
                                                     'Mabar ${req.sportType}',
-                                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                                    style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 14),
                                                   ),
                                                 ],
                                               ),
@@ -622,7 +660,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                                 child: Text(
                                                   isCreator ? 'Host (Anda)' : 'Peserta',
                                                   style: TextStyle(
-                                                    color: isCreator ? Colors.tealAccent : Colors.blueAccent, 
+                                                    color: isCreator ? (isDark ? Colors.tealAccent : const Color(0xFF0D9488)) : Colors.blueAccent, 
                                                     fontWeight: FontWeight.bold, 
                                                     fontSize: 10,
                                                   ),
@@ -630,21 +668,21 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                               ),
                                             ],
                                           ),
-                                          const Divider(color: Colors.white10, height: 20),
+                                          Divider(color: white10OrBlack12, height: 20),
                                           Text(
                                             req.venue,
-                                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                            style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 13),
                                           ),
                                           const SizedBox(height: 6),
                                           Row(
                                             children: [
-                                              const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
+                                              Icon(Icons.calendar_today, size: 12, color: subText),
                                               const SizedBox(width: 4),
-                                              Text(req.matchDate, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                              Text(req.matchDate, style: TextStyle(color: subText, fontSize: 12)),
                                               const SizedBox(width: 12),
-                                              const Icon(Icons.access_time, size: 12, color: Colors.grey),
+                                              Icon(Icons.access_time, size: 12, color: subText),
                                               const SizedBox(width: 4),
-                                              Text(req.matchTime, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                              Text(req.matchTime, style: TextStyle(color: subText, fontSize: 12)),
                                             ],
                                           ),
                                           const SizedBox(height: 12),
@@ -653,7 +691,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                             children: [
                                               Text(
                                                 'Dibutuhkan: ${req.slotsNeeded} orang',
-                                                style: const TextStyle(color: Colors.grey, fontSize: 11),
+                                                style: TextStyle(color: subText, fontSize: 11),
                                               ),
                                               if (isCreator) ...[
                                                 TextButton.icon(
@@ -686,7 +724,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
                                   );
                                 },
                               ),
-
+ 
                       ],
                     ),
                   ),
@@ -697,6 +735,7 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
   }
 
   Widget _buildEmptyState(IconData icon, String title, String description) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40.0),
       child: Column(
@@ -705,18 +744,18 @@ class ActivitiesScreenState extends State<ActivitiesScreen> {
           Icon(
             icon,
             size: 64,
-            color: Colors.white.withAlpha(25),
+            color: isDark ? Colors.white.withAlpha(25) : Colors.black.withAlpha(25),
           ),
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(color: Colors.white70, fontSize: 15, fontWeight: FontWeight.bold),
+            style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 15, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             description,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
+            style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
             textAlign: TextAlign.center,
           ),
         ],

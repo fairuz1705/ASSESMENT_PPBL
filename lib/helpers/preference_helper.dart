@@ -48,9 +48,23 @@ class PreferenceHelper {
     return prefs.getString(keyUserLevel) ?? 'Pemula';
   }
 
+  static const String keyIsDarkMode = 'is_dark_mode';
+
   // Set user skill level
   static Future<bool> setUserLevel(String level) async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.setString(keyUserLevel, level);
+  }
+
+  // Get dark mode preference (default: true)
+  static Future<bool> isDarkMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(keyIsDarkMode) ?? true;
+  }
+
+  // Set dark mode preference
+  static Future<bool> setDarkMode(bool isDark) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.setBool(keyIsDarkMode, isDark);
   }
 }

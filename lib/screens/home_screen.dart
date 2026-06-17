@@ -222,8 +222,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1E),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: _isLoading
             ? const Center(child: CircularProgressIndicator(color: Colors.tealAccent))
@@ -238,9 +239,9 @@ class _HomeScreenState extends State<HomeScreen> {
           _refreshAllScreens();
         },
         type: BottomNavigationBarType.fixed,
-        backgroundColor: const Color(0xFF1E1E2E),
+        backgroundColor: isDark ? const Color(0xFF1E1E2E) : Colors.white,
         selectedItemColor: Colors.tealAccent,
-        unselectedItemColor: Colors.grey,
+        unselectedItemColor: isDark ? Colors.grey : Colors.grey.shade600,
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
         unselectedLabelStyle: const TextStyle(fontSize: 10),
         items: const [

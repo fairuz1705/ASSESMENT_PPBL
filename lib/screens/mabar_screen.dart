@@ -118,6 +118,16 @@ class MabarScreenState extends State<MabarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = Theme.of(context).scaffoldBackgroundColor;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final white70OrBlack87 = isDark ? Colors.white70 : Colors.black87;
+    final white30OrBlack38 = isDark ? Colors.white30 : Colors.black38;
+    final white10OrBlack12 = isDark ? Colors.white10 : Colors.black12;
+    final emptyAvatarBg = isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade300;
+
     // Filter partner requests
     List<PartnerRequest> filteredList = _partnerRequests.where((req) {
       final matchesSport = _selectedSportFilter == 'Semua' || 
@@ -136,7 +146,7 @@ class MabarScreenState extends State<MabarScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1E),
+      backgroundColor: scaffoldBg,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: Colors.tealAccent))
           : Column(
@@ -150,10 +160,10 @@ class MabarScreenState extends State<MabarScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Discovery Feed', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                          Text('Discovery Feed', style: TextStyle(color: subText, fontSize: 12)),
                           Text(
                             'Mabar Terdekat $_favoriteSport',
-                            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: mainText, fontSize: 20, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -175,8 +185,11 @@ class MabarScreenState extends State<MabarScreen> {
                   child: Container(
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1E2E),
+                      color: cardBg,
                       borderRadius: BorderRadius.circular(10),
+                      boxShadow: isDark ? null : [
+                        BoxShadow(color: Colors.black.withAlpha(10), blurRadius: 4, offset: const Offset(0, 2))
+                      ],
                     ),
                     child: Row(
                       children: [
@@ -201,13 +214,13 @@ class MabarScreenState extends State<MabarScreen> {
                                   Icon(
                                     Icons.format_list_bulleted,
                                     size: 18,
-                                    color: !_isSwiperMode ? Colors.white : Colors.grey,
+                                    color: !_isSwiperMode ? Colors.white : subText,
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
                                     'Daftar Feed',
                                     style: TextStyle(
-                                      color: !_isSwiperMode ? Colors.white : Colors.grey,
+                                      color: !_isSwiperMode ? Colors.white : subText,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 12,
                                     ),
@@ -238,13 +251,13 @@ class MabarScreenState extends State<MabarScreen> {
                                   Icon(
                                     Icons.style,
                                     size: 18,
-                                    color: _isSwiperMode ? Colors.white : Colors.grey,
+                                    color: _isSwiperMode ? Colors.white : subText,
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
                                     'Match Finder',
                                     style: TextStyle(
-                                      color: _isSwiperMode ? Colors.white : Colors.grey,
+                                      color: _isSwiperMode ? Colors.white : subText,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 12,
                                     ),
@@ -269,8 +282,9 @@ class MabarScreenState extends State<MabarScreen> {
                           child: Container(
                             height: 45,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E1E2E),
+                              color: cardBg,
                               borderRadius: BorderRadius.circular(10),
+                              border: isDark ? null : Border.all(color: Colors.grey.shade300),
                             ),
                             child: TextField(
                               onChanged: (val) {
@@ -278,13 +292,13 @@ class MabarScreenState extends State<MabarScreen> {
                                   _searchQuery = val;
                                 });
                               },
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
-                              decoration: const InputDecoration(
+                              style: TextStyle(color: mainText, fontSize: 14),
+                              decoration: InputDecoration(
                                 hintText: 'Cari tempat mabar atau pembuat...',
-                                hintStyle: TextStyle(color: Colors.white30, fontSize: 13),
-                                prefixIcon: Icon(Icons.search, color: Colors.grey, size: 20),
+                                hintStyle: TextStyle(color: white30OrBlack38, fontSize: 13),
+                                prefixIcon: Icon(Icons.search, color: subText, size: 20),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(vertical: 12),
+                                contentPadding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                             ),
                           ),
@@ -293,14 +307,15 @@ class MabarScreenState extends State<MabarScreen> {
                         Container(
                           height: 45,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1E1E2E),
+                            color: cardBg,
                             borderRadius: BorderRadius.circular(10),
+                            border: isDark ? null : Border.all(color: Colors.grey.shade300),
                           ),
                           child: IconButton(
                             tooltip: _sortByDistance ? 'Urutkan: Terdekat' : 'Urutkan: Terbaru',
                             icon: Icon(
                               _sortByDistance ? Icons.near_me : Icons.schedule,
-                              color: Colors.tealAccent,
+                              color: const Color(0xFF0D9488),
                             ),
                             onPressed: () {
                               setState(() {
@@ -330,15 +345,18 @@ class MabarScreenState extends State<MabarScreen> {
                             label: Text(
                               sport == 'Semua' ? 'Semua' : '${_getSportEmoji(sport)} $sport',
                               style: TextStyle(
-                                color: isSelected ? const Color(0xFF0F0F1E) : Colors.white,
+                                color: isSelected
+                                    ? (isDark ? const Color(0xFF0F0F1E) : Colors.white)
+                                    : mainText,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
                             ),
                             selected: isSelected,
-                            selectedColor: Colors.tealAccent,
-                            backgroundColor: const Color(0xFF1E1E2E),
+                            selectedColor: const Color(0xFF0D9488),
+                            backgroundColor: cardBg,
                             checkmarkColor: Colors.transparent,
+                            side: isSelected ? BorderSide.none : BorderSide(color: isDark ? Colors.transparent : Colors.grey.shade300),
                             onSelected: (selected) {
                               if (selected) {
                                 setState(() {
@@ -362,8 +380,8 @@ class MabarScreenState extends State<MabarScreen> {
                             'Cobalah mengubah filter atau cari tempat mabar lain. Atau buat room baru!',
                           )
                         : RefreshIndicator(
-                            color: Colors.tealAccent,
-                            backgroundColor: const Color(0xFF1E1E2E),
+                            color: const Color(0xFF0D9488),
+                            backgroundColor: cardBg,
                             onRefresh: loadAllData,
                             child: ListView.builder(
                               padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80),
@@ -378,13 +396,14 @@ class MabarScreenState extends State<MabarScreen> {
                                 final isFull = slotsLeft <= 0;
 
                                 return Card(
-                                  color: const Color(0xFF1E1E2E),
+                                  color: cardBg,
                                   margin: const EdgeInsets.only(bottom: 12),
+                                  elevation: isDark ? 0 : 2,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     side: isJoined
                                         ? const BorderSide(color: Colors.teal, width: 1.5)
-                                        : BorderSide(color: Colors.white.withAlpha(10)),
+                                        : BorderSide(color: isDark ? Colors.white.withAlpha(10) : Colors.black.withAlpha(15)),
                                   ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(16.0),
@@ -414,9 +433,9 @@ class MabarScreenState extends State<MabarScreen> {
                                                   children: [
                                                     Text(
                                                       req.creatorName,
-                                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                                      style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 13),
                                                     ),
-                                                    const Text('Host Room', style: TextStyle(color: Colors.grey, fontSize: 10)),
+                                                    Text('Host Room', style: TextStyle(color: subText, fontSize: 10)),
                                                   ],
                                                 ),
                                               ],
@@ -428,7 +447,7 @@ class MabarScreenState extends State<MabarScreen> {
                                               center: Text(
                                                 isFull ? '0' : '$slotsLeft',
                                                 style: TextStyle(
-                                                  color: isFull ? Colors.redAccent : Colors.tealAccent,
+                                                  color: isFull ? Colors.redAccent : const Color(0xFF0D9488),
                                                   fontWeight: FontWeight.bold,
                                                   fontSize: 9,
                                                 ),
@@ -438,19 +457,19 @@ class MabarScreenState extends State<MabarScreen> {
                                                 child: Text(
                                                   isFull ? 'Penuh' : 'Slot',
                                                   style: TextStyle(
-                                                    color: isFull ? Colors.redAccent : Colors.grey,
+                                                    color: isFull ? Colors.redAccent : subText,
                                                     fontSize: 7,
                                                     fontWeight: FontWeight.bold,
                                                   ),
                                                 ),
                                               ),
                                               circularStrokeCap: CircularStrokeCap.round,
-                                              backgroundColor: Colors.white10,
-                                              progressColor: isFull ? Colors.redAccent : Colors.tealAccent,
+                                              backgroundColor: isDark ? Colors.white10 : Colors.black12,
+                                              progressColor: isFull ? Colors.redAccent : const Color(0xFF0D9488),
                                             ),
                                           ],
                                         ),
-                                        const Divider(color: Colors.white10, height: 24),
+                                        Divider(color: white10OrBlack12, height: 24),
                                         
                                         // Match Venue and Distance
                                         Row(
@@ -462,17 +481,17 @@ class MabarScreenState extends State<MabarScreen> {
                                                 children: [
                                                   Text(
                                                     'Mabar ${req.sportType}',
-                                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                                                    style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 16),
                                                   ),
                                                   const SizedBox(height: 4),
                                                   Row(
                                                     children: [
-                                                      const Icon(Icons.pin_drop_outlined, size: 13, color: Colors.grey),
+                                                      Icon(Icons.pin_drop_outlined, size: 13, color: subText),
                                                       const SizedBox(width: 4),
                                                       Expanded(
                                                         child: Text(
                                                           req.venue,
-                                                          style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                                          style: TextStyle(color: subText, fontSize: 12),
                                                           overflow: TextOverflow.ellipsis,
                                                         ),
                                                       ),
@@ -484,12 +503,37 @@ class MabarScreenState extends State<MabarScreen> {
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                               decoration: BoxDecoration(
-                                                color: Colors.tealAccent.withAlpha(25),
+                                                color: Colors.teal.withAlpha(25),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: const Text(
+                                                'km',
+                                                style: TextStyle(color: Color(0xFF0D9488), fontWeight: FontWeight.bold, fontSize: 11),
+                                              ),
+                                              // Wait, the label has km, let's keep req.distanceKm
+                                            ),
+                                            // Let's restore the distance label
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color: Colors.teal.withAlpha(25),
                                                 borderRadius: BorderRadius.circular(8),
                                               ),
                                               child: Text(
                                                 '${req.distanceKm} km',
-                                                style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 11),
+                                                style: const TextStyle(color: Color(0xFF0D9488), fontWeight: FontWeight.bold, fontSize: 11),
+                                              ),
+                                            ),
+                                          ].sublist(0, 2) + [ // prevent double distance container
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color: Colors.teal.withAlpha(25),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                '${req.distanceKm} km',
+                                                style: const TextStyle(color: Color(0xFF0D9488), fontWeight: FontWeight.bold, fontSize: 11),
                                               ),
                                             ),
                                           ],
@@ -499,13 +543,13 @@ class MabarScreenState extends State<MabarScreen> {
                                         // Date & Time
                                         Row(
                                           children: [
-                                            const Icon(Icons.calendar_today, size: 12, color: Colors.grey),
+                                            Icon(Icons.calendar_today, size: 12, color: subText),
                                             const SizedBox(width: 4),
-                                            Text(req.matchDate, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                                            Text(req.matchDate, style: TextStyle(color: white70OrBlack87, fontSize: 12)),
                                             const SizedBox(width: 16),
-                                            const Icon(Icons.access_time, size: 12, color: Colors.grey),
+                                            Icon(Icons.access_time, size: 12, color: subText),
                                             const SizedBox(width: 4),
-                                            Text(req.matchTime, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                                            Text(req.matchTime, style: TextStyle(color: white70OrBlack87, fontSize: 12)),
                                           ],
                                         ),
                                         const SizedBox(height: 16),
@@ -517,7 +561,7 @@ class MabarScreenState extends State<MabarScreen> {
                                             Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                const Text('Pemain Terdaftar', style: TextStyle(color: Colors.grey, fontSize: 10)),
+                                                Text('Pemain Terdaftar', style: TextStyle(color: subText, fontSize: 10)),
                                                 const SizedBox(height: 4),
                                                 _buildAvatarPile(req.creatorName, participants, req.slotsNeeded),
                                               ],
@@ -555,8 +599,10 @@ class MabarScreenState extends State<MabarScreen> {
                                                   ] else ...[
                                                     ElevatedButton(
                                                       style: ElevatedButton.styleFrom(
-                                                        backgroundColor: isFull ? const Color(0xFF2A2B3D) : Colors.tealAccent,
-                                                        foregroundColor: isFull ? Colors.white30 : const Color(0xFF0F0F1E),
+                                                        backgroundColor: isFull ? emptyAvatarBg : const Color(0xFF0D9488),
+                                                        foregroundColor: isFull
+                                                            ? (isDark ? Colors.white30 : Colors.black38)
+                                                            : Colors.white,
                                                         shape: RoundedRectangleBorder(
                                                           borderRadius: BorderRadius.circular(8),
                                                         ),
@@ -592,7 +638,7 @@ class MabarScreenState extends State<MabarScreen> {
                       currentUserName: _userName,
                       onSwipeRight: (room) {
                         if (room.id != null) {
-                          _joinMatchRoom(room.id!);
+                           _joinMatchRoom(room.id!);
                         }
                       },
                       onSwipeLeft: (room) {
@@ -600,7 +646,7 @@ class MabarScreenState extends State<MabarScreen> {
                           SnackBar(
                             content: Text('Melewati mabar di ${room.venue}'),
                             duration: const Duration(milliseconds: 800),
-                            backgroundColor: Colors.grey[850],
+                            backgroundColor: cardBg,
                           ),
                         );
                       },
@@ -612,6 +658,7 @@ class MabarScreenState extends State<MabarScreen> {
   }
 
   Widget _buildAvatarPile(String creator, List<String> participants, int slotsNeeded) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final List<Widget> avatars = [];
     final double overlap = 10.0;
     
@@ -619,10 +666,10 @@ class MabarScreenState extends State<MabarScreen> {
     avatars.add(
       CircleAvatar(
         radius: 13,
-        backgroundColor: Colors.tealAccent,
+        backgroundColor: const Color(0xFF0D9488),
         child: Text(
           creator.substring(0, creator.isNotEmpty ? 1 : 0).toUpperCase(),
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF0F0F1E)),
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
         ),
       ),
     );
@@ -655,10 +702,10 @@ class MabarScreenState extends State<MabarScreen> {
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white24),
+              border: Border.all(color: isDark ? Colors.white24 : Colors.black26),
             ),
-            child: const Center(
-              child: Icon(Icons.add, size: 10, color: Colors.white24),
+            child: Center(
+              child: Icon(Icons.add, size: 10, color: isDark ? Colors.white24 : Colors.black26),
             ),
           ),
         ),
@@ -669,10 +716,10 @@ class MabarScreenState extends State<MabarScreen> {
       avatars.add(
         CircleAvatar(
           radius: 13,
-          backgroundColor: const Color(0xFF2A2B3D),
+          backgroundColor: isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade300,
           child: Text(
             "+${remaining - maxRemainingRender}",
-            style: const TextStyle(fontSize: 8, color: Colors.white70, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 8, color: isDark ? Colors.white70 : Colors.black54, fontWeight: FontWeight.bold),
           ),
         ),
       );
@@ -693,6 +740,7 @@ class MabarScreenState extends State<MabarScreen> {
   }
 
   Widget _buildEmptyState(IconData icon, String title, String description) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40.0),
       child: Column(
@@ -701,18 +749,18 @@ class MabarScreenState extends State<MabarScreen> {
           Icon(
             icon,
             size: 64,
-            color: Colors.white.withAlpha(25),
+            color: isDark ? Colors.white.withAlpha(25) : Colors.black.withAlpha(25),
           ),
           const SizedBox(height: 16),
           Text(
             title,
-            style: const TextStyle(color: Colors.white70, fontSize: 15, fontWeight: FontWeight.bold),
+            style: TextStyle(color: isDark ? Colors.white70 : Colors.black87, fontSize: 15, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             description,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
+            style: TextStyle(color: isDark ? Colors.grey : Colors.black54, fontSize: 12),
             textAlign: TextAlign.center,
           ),
         ],

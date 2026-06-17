@@ -53,11 +53,18 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   void _showVenueQuickPreview(Venue venue) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final white70OrBlack54 = isDark ? Colors.white70 : Colors.black54;
+    final white10OrBlack12 = isDark ? Colors.white10 : Colors.black12;
+
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF1E1E2E),
+          backgroundColor: cardBg,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           contentPadding: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
@@ -115,20 +122,20 @@ class _BookingScreenState extends State<BookingScreen> {
                             const SizedBox(width: 4),
                             Text(
                               '${venue.rating} / 5.0',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                              style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 12),
                             ),
                           ],
                         ),
                         Text(
                           '${venue.distance} km Terdekat',
-                          style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 12),
+                          style: TextStyle(color: isDark ? Colors.tealAccent : const Color(0xFF0D9488), fontWeight: FontWeight.bold, fontSize: 12),
                         ),
                       ],
                     ),
-                    const Divider(color: Colors.white10, height: 20),
-                    const Text(
+                    Divider(color: white10OrBlack12, height: 20),
+                    Text(
                       'Fasilitas Lapangan:',
-                      style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold, fontSize: 11),
+                      style: TextStyle(color: white70OrBlack54, fontWeight: FontWeight.bold, fontSize: 11),
                     ),
                     const SizedBox(height: 6),
                     Wrap(
@@ -138,35 +145,35 @@ class _BookingScreenState extends State<BookingScreen> {
                         return Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2A2B3D),
+                            color: isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade200,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.white.withAlpha(5)),
+                            border: Border.all(color: isDark ? Colors.white.withAlpha(5) : Colors.black.withAlpha(5)),
                           ),
                           child: Text(
                             fac,
-                            style: const TextStyle(color: Colors.white70, fontSize: 9),
+                            style: TextStyle(color: white70OrBlack54, fontSize: 9),
                           ),
                         );
                       }).toList(),
                     ),
-                    const Divider(color: Colors.white10, height: 20),
+                    Divider(color: white10OrBlack12, height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Tarif Mulai', style: TextStyle(color: Colors.grey, fontSize: 9)),
+                            Text('Tarif Mulai', style: TextStyle(color: subText, fontSize: 9)),
                             Text(
                               '${NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0).format(venue.pricePerHour)}/jam',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                              style: TextStyle(color: mainText, fontWeight: FontWeight.bold, fontSize: 13),
                             ),
                           ],
                         ),
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.tealAccent,
-                            foregroundColor: const Color(0xFF0F0F1E),
+                            backgroundColor: const Color(0xFF0D9488),
+                            foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           ),
@@ -197,8 +204,16 @@ class _BookingScreenState extends State<BookingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = Theme.of(context).scaffoldBackgroundColor;
+    final cardBg = isDark ? const Color(0xFF1E1E2E) : Colors.white;
+    final mainText = isDark ? Colors.white : Colors.black87;
+    final subText = isDark ? Colors.grey : Colors.black54;
+    final white70OrBlack54 = isDark ? Colors.white70 : Colors.black54;
+    final white10OrBlack12 = isDark ? Colors.white10 : Colors.black12;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F1E),
+      backgroundColor: scaffoldBg,
       body: Column(
         children: [
           Padding(
@@ -211,24 +226,31 @@ class _BookingScreenState extends State<BookingScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Sewa Lapangan • $_favSport', style: const TextStyle(color: Colors.tealAccent, fontSize: 12, fontWeight: FontWeight.bold)),
-                      const Text(
+                      Text(
+                        'Sewa Lapangan • $_favSport',
+                        style: TextStyle(
+                          color: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
                         'Tempat Olahraga Terdekat',
-                        style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: mainText, fontSize: 20, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text(
+                      Text(
                         'Halo,',
-                        style: TextStyle(color: Colors.grey, fontSize: 11),
+                        style: TextStyle(color: subText, fontSize: 11),
                       ),
                       Text(
                         _userName,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: mainText,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -262,12 +284,13 @@ class _BookingScreenState extends State<BookingScreen> {
                     _showVenueQuickPreview(venue);
                   },
                   child: Card(
-                    color: const Color(0xFF1E1E2E),
+                    color: cardBg,
                     margin: const EdgeInsets.only(bottom: 16),
                     clipBehavior: Clip.antiAlias,
+                    elevation: isDark ? 0 : 2,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(color: Colors.white.withAlpha(10)),
+                      side: BorderSide(color: isDark ? Colors.white.withAlpha(10) : Colors.black.withAlpha(15)),
                     ),
                     child: Column(
                       children: [
@@ -301,12 +324,16 @@ class _BookingScreenState extends State<BookingScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: Colors.tealAccent.withAlpha(50),
+                                    color: Colors.teal.withAlpha(38),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(
                                     '${venue.distance} km',
-                                    style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 10),
+                                    style: TextStyle(
+                                      color: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 10,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -329,20 +356,24 @@ class _BookingScreenState extends State<BookingScreen> {
                                       const SizedBox(width: 4),
                                       Text(
                                         '${venue.rating} / 5.0',
-                                        style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+                                        style: TextStyle(color: white70OrBlack54, fontSize: 12, fontWeight: FontWeight.bold),
                                       ),
                                     ],
                                   ),
                                   Text(
                                     'Mulai ${NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0).format(venue.pricePerHour)}/jam',
-                                    style: const TextStyle(color: Colors.tealAccent, fontWeight: FontWeight.bold, fontSize: 12),
+                                    style: TextStyle(
+                                      color: isDark ? Colors.tealAccent : const Color(0xFF0D9488),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 venue.address,
-                                style: const TextStyle(color: Colors.grey, fontSize: 11),
+                                style: TextStyle(color: subText, fontSize: 11),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -355,13 +386,13 @@ class _BookingScreenState extends State<BookingScreen> {
                                     margin: const EdgeInsets.only(right: 6),
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF2A2B3D),
+                                      color: isDark ? const Color(0xFF2A2B3D) : Colors.grey.shade200,
                                       borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(color: Colors.white10),
+                                      border: Border.all(color: white10OrBlack12),
                                     ),
                                     child: Text(
                                       '${_getSportEmoji(sport)} $sport',
-                                      style: const TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.bold),
+                                      style: TextStyle(color: white70OrBlack54, fontSize: 10, fontWeight: FontWeight.bold),
                                     ),
                                   );
                                 }).toList(),

@@ -53,6 +53,10 @@ class _IntensityDialState extends State<IntensityDial> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final valueColor = isDark ? Colors.white : Colors.black87;
+    final labelColor = isDark ? Colors.grey : Colors.black54;
+
     final size = const Size(140, 140);
     return GestureDetector(
       onPanStart: (details) => _updateValue(details.localPosition, size),
@@ -61,23 +65,23 @@ class _IntensityDialState extends State<IntensityDial> {
         width: size.width,
         height: size.height,
         child: CustomPaint(
-          painter: _DialPainter(value: _value),
+          painter: _DialPainter(value: _value, isDark: isDark),
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   _value.toStringAsFixed(1),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: valueColor,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Text(
+                Text(
                   'Intensitas',
                   style: TextStyle(
-                    color: Colors.grey,
+                    color: labelColor,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -85,7 +89,7 @@ class _IntensityDialState extends State<IntensityDial> {
                 Text(
                   _getIntensityLabel(_value),
                   style: TextStyle(
-                    color: _getIntensityColor(_value),
+                    color: _getIntensityColor(_value, isDark),
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                   ),
@@ -105,9 +109,9 @@ class _IntensityDialState extends State<IntensityDial> {
     return 'Maksimal';
   }
 
-  Color _getIntensityColor(double val) {
+  Color _getIntensityColor(double val, bool isDark) {
     if (val < 4.0) return Colors.greenAccent;
-    if (val < 7.0) return Colors.tealAccent;
+    if (val < 7.0) return isDark ? Colors.tealAccent : const Color(0xFF0D9488);
     if (val < 9.0) return Colors.orangeAccent;
     return Colors.redAccent;
   }
@@ -115,8 +119,9 @@ class _IntensityDialState extends State<IntensityDial> {
 
 class _DialPainter extends CustomPainter {
   final double value;
+  final bool isDark;
 
-  _DialPainter({required this.value});
+  _DialPainter({required this.value, required this.isDark});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -125,7 +130,7 @@ class _DialPainter extends CustomPainter {
     
     // Draw background circle
     final bgPaint = Paint()
-      ..color = Colors.white.withAlpha(15)
+      ..color = isDark ? Colors.white.withAlpha(15) : Colors.black.withAlpha(15)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8;
     canvas.drawCircle(center, radius, bgPaint);
@@ -135,9 +140,13 @@ class _DialPainter extends CustomPainter {
     double sweepAngle = pct * 2 * pi;
 
     final activePaint = Paint()
-      ..shader = const SweepGradient(
-        colors: [Colors.tealAccent, Colors.purpleAccent, Colors.redAccent],
-        stops: [0.0, 0.6, 1.0],
+      ..shader = SweepGradient(
+        colors: [
+          isDark ? Colors.tealAccent : const Color(0xFF0D9488), 
+          Colors.purpleAccent, 
+          Colors.redAccent
+        ],
+        stops: const [0.0, 0.6, 1.0],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -161,7 +170,7 @@ class _DialPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     
     final knobBorderPaint = Paint()
-      ..color = Colors.tealAccent
+      ..color = isDark ? Colors.tealAccent : const Color(0xFF0D9488)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
 
@@ -175,6 +184,6 @@ class _DialPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DialPainter oldDelegate) {
-    return oldDelegate.value != value;
+    return oldDelegate.value != value || oldDelegate.isDark != isDark;
   }
 }
